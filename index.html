@@ -35,6 +35,7 @@ h3{margin:14px 0 6px;font-size:15px}
 .seg{display:inline-flex;background:var(--panel2);border:1px solid var(--line);border-radius:999px;padding:3px}
 .seg button{border:0;background:none;padding:7px 14px;border-radius:999px;font:inherit;color:var(--dim);cursor:pointer;display:flex;align-items:center;gap:6px}
 .seg button img{width:20px;height:20px}
+.seg button img + img{margin-left:-8px}
 .seg button.on{background:#fff;color:var(--ink);box-shadow:0 1px 4px #0002;font-weight:600}
 label.f{display:flex;flex-direction:column;gap:3px;font-size:13px;color:var(--dim)}
 input[type=number]{font:inherit;width:110px;padding:7px 9px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink)}
@@ -87,18 +88,20 @@ button.clear{border:1px solid var(--line);background:#fff;border-radius:999px;pa
       <div class="seg" id="bannerSeg">
         <button type="button" data-banner="trekker"><img src="img/cerulean.png" alt="">Limited Trekker</button>
         <button type="button" data-banner="disc"><img src="img/gold-disc.png" alt="">Limited Disc</button>
+        <button type="button" data-banner="both"><img src="img/cerulean.png" alt=""><img src="img/gold-disc.png" alt="">Both</button>
       </div>
     </div>
     <p class="note" id="bannerNote"></p>
     <div class="row">
       <label class="f">Lumina + Dust you have<input type="number" id="haveCur" min="0" step="10" value="0"></label>
-      <label class="f"><span id="haveTixLabel">Tickets you have</span><input type="number" id="haveTix" min="0" value="0"></label>
+      <label class="f" id="haveCerWrap">Cerulean Tickets you have<input type="number" id="haveCer" min="0" value="0"></label>
+      <label class="f" id="haveGoldWrap">Gold Disc you have (300 = 1 pull)<input type="number" id="haveGold" min="0" step="30" value="0"></label>
     </div>
   </section>
 
   <section class="panel">
     <h2><span class="num">2</span>The shop</h2>
-    <p class="note">The badge on each card is its cost per pull: green is the cheapest third of what you can still buy, red the dearest. One pull is 300 Lumina or Dust, or one ticket for the banner you picked. Untick a first-time bonus you have already used, and set what you've already bought of capped items.</p>
+    <p class="note">The badge on each card is its cost per pull: green is the cheapest third of what you can still buy, red the dearest. One pull is 300 Lumina or Dust (either banner), one Cerulean Ticket (Trekker banner) or 300 Gold Disc (Disc banner). Untick a first-time bonus you have already used, and set what you've already bought of capped items.</p>
     <div id="shop"></div>
   </section>
 
@@ -110,7 +113,9 @@ button.clear{border:1px solid var(--line);background:#fff;border-radius:999px;pa
         <button type="button" data-mode="budget">Spend a budget</button>
         <button type="button" data-mode="custom">Pick myself</button>
       </div>
-      <label class="f" id="goalWrap"><span id="goalLabel"></span><input type="number" class="big" id="goal" min="0"></label>
+      <label class="f" id="goalTWrap">Trekker pulls you want<input type="number" class="big" id="goalT" min="0" step="10"></label>
+      <label class="f" id="goalDWrap">Disc pulls you want<input type="number" class="big" id="goalD" min="0" step="10"></label>
+      <label class="f" id="goalBWrap">Budget (USD)<input type="number" class="big" id="goalB" min="0" max="2000" step="5"></label>
     </div>
     <div id="result"></div>
   </section>
@@ -166,8 +171,9 @@ const UNPRICED = [
   ["Trekker Boost Bundle, weekly Trekker Boost Pack, Disc Tuning Bundle", "$5.99–$11.99", "level-up materials only, no pulls"],
 ];
 
-const STORE_KEY = "stella-sora-pull-planner-v1";
-const state = {banner:"trekker", mode:"pulls", goal:{pulls:160, budget:100}, haveCur:0, haveTix:0, firstUsed:{}, bought:{}, monthlyLeft:0, custom:{}};
+const STORE_KEY = "stella-sora-pull-planner-v2";
+const MAX_BUDGET = 2000;
+const state = {banner:"trekker", mode:"pulls", goal:{trekker:160, disc:120, budget:100}, have:{cur:0, cer:0, gold:0}, firstUsed:{}, bought:{}, monthlyLeft:0, custom:{}};
 
 const $ = id => document.getElementById(id);
 const usd = c => "$" + (c/100).toFixed(2);
@@ -179,13 +185,19 @@ function load(){
 }
 function save(){ localStorage.setItem(STORE_KEY, JSON.stringify(state)); }
 
-const ticketName = () => state.banner === "trekker" ? "Cerulean Ticket" : "Gold Disc";
+const wantT = () => state.banner !== "disc";
+const wantD = () => state.banner !== "trekker";
+const ticketLabel = () => ({trekker:"Cerulean Ticket", disc:"Gold Disc", both:"limited ticket"})[state.banner];
 
-function unitsOf(contents){
-  const cur = (contents.lumina || 0) + (contents.dust || 0);
-  const tix = state.banner === "trekker" ? (contents.cerulean || 0) : (contents.gold || 0) / GOLD_PER_PULL;
-  return cur / UNIT + tix * PULL_UNITS;
+function vectorOf(contents){
+  return {
+    u: ((contents.lumina || 0) + (contents.dust || 0)) / UNIT,
+    c: contents.cerulean || 0,
+    g: (contents.gold || 0) / GOLD_PER_PULL,
+  };
 }
+const usableTickets = v => (wantT() ? v.c : 0) + (wantD() ? v.g : 0);
+const usablePulls = v => v.u / PULL_UNITS + usableTickets(v);
 
 function monthlyMaxBuys(){
   const left = state.monthlyLeft;
@@ -207,78 +219,107 @@ function offers(){
     if (b.ended && new Date(AS_OF) > new Date(b.ended)) continue;
     list.push({...b, group:"bundle", max:Math.max(0, (b.limit ?? Infinity) - (state.bought[b.id] || 0))});
   }
-  return list.map(o => ({...o, units:unitsOf(o.contents)}));
+  return list.map(o => ({...o, ...vectorOf(o.contents)}));
 }
 
 function monthlyOffer(p){
   return {...p, group:"pass", max:monthlyMaxBuys(), icons:["monthly"], contents:{lumina:p.contents.lumina, dust:MONTHLY_DAILY_DUST * MONTHLY_DAYS}};
 }
 
-const perPull = o => o.units > 0 ? o.price / (o.units / PULL_UNITS) : Infinity;
+const perPull = o => usablePulls(o) > 0 ? o.price / usablePulls(o) : Infinity;
 
-const haveTixPulls = () => state.banner === "trekker" ? state.haveTix : state.haveTix / GOLD_PER_PULL;
-const haveUnits = () => state.haveCur / UNIT + haveTixPulls() * PULL_UNITS;
-
-function needUnits(pulls){
-  return Math.max(0, pulls * PULL_UNITS - haveUnits());
-}
-
-function routeForPulls(pulls, items){
-  const need = Math.ceil(needUnits(pulls));
-  if (need === 0) return {qty:{}};
-  const {dp, pick} = solveExact(need, items);
-  return dp === Infinity ? null : {qty:pick};
-}
-
-function solveExact(need, items){
-  const pieces = [];
+function pieces(items, limitFor){
+  const out = [];
   for (const it of items) {
-    if (it.units <= 0 || it.max <= 0) continue;
-    let left = Math.min(it.max, Math.ceil(need / it.units)), k = 1;
-    while (left > 0) { const c = Math.min(k, left); pieces.push({it, c, units:it.units*c, price:it.price*c}); left -= c; k *= 2; }
+    let left = Math.min(it.max, limitFor(it)), k = 1;
+    while (left > 0) { const n = Math.min(k, left); out.push({it, n, u:it.u*n, price:it.price*n}); left -= n; k *= 2; }
   }
-  const N = Math.ceil(need);
-  const dp = new Float64Array(N + 1).fill(Infinity); dp[0] = 0;
-  const take = pieces.map(() => new Uint8Array(N + 1));
-  pieces.forEach((p, pi) => {
-    for (let s = N; s >= 1; s--) {
-      const cand = dp[Math.max(0, Math.ceil(s - p.units))] + p.price;
-      if (cand < dp[s]) { dp[s] = cand; take[pi][s] = 1; }
-    }
-  });
-  const qty = {};
-  let s = N;
-  for (let pi = pieces.length - 1; pi >= 0 && s > 0; pi--) {
-    if (take[pi][s]) { qty[pieces[pi].it.id] = (qty[pieces[pi].it.id] || 0) + pieces[pi].c; s = Math.max(0, Math.ceil(s - pieces[pi].units)); }
-  }
-  return {dp:dp[N], pick:qty};
+  return out;
 }
 
-function routeForBudget(cents, items){
-  const usable = items.filter(it => it.units > 0 && it.max > 0 && it.price <= cents);
-  if (!usable.length) return {qty:{}};
-  const pieces = [];
-  for (const it of usable) {
-    let left = Math.min(it.max, Math.floor(cents / it.price)), k = 1;
-    while (left > 0) { const c = Math.min(k, left); pieces.push({it, c, units:it.units*c, price:it.price*c}); left -= c; k *= 2; }
+function backtrack(ps, take, start, step){
+  const qty = {};
+  let s = start;
+  for (let i = ps.length - 1; i >= 0 && s > 0; i--) {
+    if (take[i][s]) { qty[ps[i].it.id] = (qty[ps[i].it.id] || 0) + ps[i].n; s = step(ps[i], s); }
   }
-  const step = cents > 50000 ? 100 : 1;
-  const B = Math.floor(cents / step);
-  const dp = new Float64Array(B + 1).fill(0);
-  const take = pieces.map(() => new Uint8Array(B + 1));
-  pieces.forEach((p, pi) => {
-    const w = Math.ceil(p.price / step);
-    for (let b = B; b >= w; b--) {
-      const cand = dp[b - w] + p.units;
-      if (cand > dp[b]) { dp[b] = cand; take[pi][b] = 1; }
+  return qty;
+}
+
+function minCostForUnits(items, N){
+  const ps = pieces(items, it => Math.ceil(N / it.u));
+  const dp = new Float64Array(N + 1).fill(Infinity); dp[0] = 0;
+  const take = ps.map(() => new Uint8Array(N + 1));
+  ps.forEach((p, i) => {
+    for (let s = N; s >= 1; s--) {
+      const cand = dp[Math.max(0, s - p.u)] + p.price;
+      if (cand < dp[s]) { dp[s] = cand; take[i][s] = 1; }
     }
   });
-  const qty = {};
-  let b = B;
-  for (let pi = pieces.length - 1; pi >= 0; pi--) {
-    if (take[pi][b]) { qty[pieces[pi].it.id] = (qty[pieces[pi].it.id] || 0) + pieces[pi].c; b -= Math.ceil(pieces[pi].price / step); }
+  return {cost:s => dp[s], qty:s => backtrack(ps, take, s, (p, s) => Math.max(0, s - p.u))};
+}
+
+function maxUnitsForCents(items, B){
+  const ps = pieces(items, it => Math.floor(B / it.price));
+  const dp = new Float64Array(B + 1);
+  const take = ps.map(() => new Uint8Array(B + 1));
+  ps.forEach((p, i) => {
+    for (let b = B; b >= p.price; b--) {
+      const cand = dp[b - p.price] + p.u;
+      if (cand > dp[b]) { dp[b] = cand; take[i][b] = 1; }
+    }
+  });
+  return {units:b => dp[b], qty:b => backtrack(ps, take, b, (p, b) => b - p.price)};
+}
+
+function splitItems(items){
+  const live = items.filter(it => it.max > 0 && usablePulls(it) > 0);
+  return {
+    ticketItems: live.filter(it => usableTickets(it) > 0),
+    flexItems: live.filter(it => usableTickets(it) === 0),
+  };
+}
+
+function* combos(ticketItems, i = 0, acc = {qty:{}, price:0, u:0, c:0, g:0}){
+  if (i === ticketItems.length) { yield acc; return; }
+  const it = ticketItems[i];
+  for (let n = 0; n <= Math.min(it.max, 10); n++) {
+    yield* combos(ticketItems, i + 1, n ? {
+      qty:{...acc.qty, [it.id]:n}, price:acc.price + it.price*n,
+      u:acc.u + it.u*n, c:acc.c + it.c*n, g:acc.g + it.g*n,
+    } : acc);
   }
-  return {qty};
+}
+
+const haveVec = () => ({u:state.have.cur / UNIT, c:state.have.cer, g:state.have.gold / GOLD_PER_PULL});
+
+function routeForPulls(items){
+  const T = wantT() ? state.goal.trekker : 0, D = wantD() ? state.goal.disc : 0;
+  const h = haveVec();
+  const {ticketItems, flexItems} = splitItems(items);
+  const N = Math.ceil((T + D) * PULL_UNITS);
+  const flex = minCostForUnits(flexItems, N);
+  let best = null;
+  for (const cb of combos(ticketItems)) {
+    const short = Math.max(0, T - h.c - cb.c) + Math.max(0, D - h.g - cb.g);
+    const need = Math.max(0, Math.ceil(short * PULL_UNITS - h.u - cb.u));
+    const cost = cb.price + flex.cost(Math.min(need, N));
+    if (need <= N && cost < (best?.cost ?? Infinity)) best = {cost, cb, need};
+  }
+  return best && {...best.cb.qty, ...flex.qty(best.need)};
+}
+
+function routeForBudget(items){
+  const B = Math.round(Math.min(MAX_BUDGET, state.goal.budget) * 100);
+  const {ticketItems, flexItems} = splitItems(items);
+  const flex = maxUnitsForCents(flexItems.filter(it => it.price <= B), B);
+  let best = null;
+  for (const cb of combos(ticketItems)) {
+    if (cb.price > B) continue;
+    const pulls = usableTickets(cb) + (cb.u + flex.units(B - cb.price)) / PULL_UNITS;
+    if (!best || pulls > best.pulls + 1e-9 || (Math.abs(pulls - best.pulls) < 1e-9 && cb.price < best.cb.price)) best = {pulls, cb};
+  }
+  return best ? {...best.cb.qty, ...flex.qty(B - best.cb.price)} : {};
 }
 
 function effScale(items){
@@ -322,11 +363,11 @@ function renderShop(items){
       if (o.group !== "topup" && o.id !== "monthly" && o.limit != null) extra.push(`<label class="opt">Already bought <input type="number" data-bought="${o.id}" min="0" max="${o.limit}" value="${state.bought[o.id] || 0}" style="width:60px;padding:3px 6px"></label>`);
       const stepper = custom && o.max > 0 ? `<div class="stepper"><button type="button" data-dec="${o.id}">−</button><span>${q}</span><button type="button" data-inc="${o.id}">+</button></div>` : "";
       return `<div class="card${q ? " pick" : ""}${o.max <= 0 || !isFinite(pp) ? " off" : ""}">
-        ${isFinite(pp) ? `<span class="eff" style="background:${effColor(pp)}">${usd(pp)}/pull</span>` : `<span class="eff" style="background:var(--dim)">no ${ticketName()}</span>`}
+        ${isFinite(pp) ? `<span class="eff" style="background:${effColor(pp)}">${usd(pp)}/pull</span>` : `<span class="eff" style="background:var(--dim)">no ${ticketLabel()}</span>`}
         <div class="icons">${iconsHtml(o.icons)}</div>
         <div class="name">${o.name}${o.tag ? `<span class="pill">${o.tag}</span>` : ""}</div>
         <div class="val">${contentsText(o.contents)}</div>
-        <div class="val">= ${(o.units / PULL_UNITS).toFixed(1)} pulls</div>
+        <div class="val">= ${usablePulls(o).toFixed(1)} pulls</div>
         ${o.note ? `<div class="limit">${o.note}</div>` : ""}
         ${capped ? `<div class="limit">${o.max <= 0 ? "None left to buy" : `Can buy ${o.max} more`}${o.period ? ` (${o.period})` : ""}</div>` : ""}
         ${o.ends ? `<div class="limit">On sale until ${o.ends}</div>` : ""}
@@ -339,58 +380,77 @@ function renderShop(items){
   }).join("");
 }
 
+function totalsOf(rows){
+  const h = haveVec();
+  const sum = k => rows.reduce((t, r) => t + r.o[k] * r.q, 0);
+  return {
+    cost: rows.reduce((t, r) => t + r.o.price * r.q, 0),
+    bought: rows.reduce((t, r) => t + usablePulls(r.o) * r.q, 0),
+    c: h.c + sum("c"), g: h.g + sum("g"), u: h.u + sum("u"),
+  };
+}
+
+function allocation(t){
+  const flexPulls = Math.floor(t.u / PULL_UNITS + 1e-9);
+  const tix = {trekker: wantT() ? Math.floor(t.c) : 0, disc: wantD() ? Math.floor(t.g + 1e-9) : 0};
+  if (state.mode !== "pulls") return {tix, flexPulls, toT:0, toD:0};
+  const toT = wantT() ? Math.min(flexPulls, Math.max(0, state.goal.trekker - tix.trekker)) : 0;
+  const toD = wantD() ? Math.min(flexPulls - toT, Math.max(0, state.goal.disc - tix.disc)) : 0;
+  return {tix, flexPulls, toT, toD};
+}
+
 function renderResult(items){
   const byId = Object.fromEntries(items.map(o => [o.id, o]));
   const qty = state.mode === "custom" ? state.custom : ROUTE;
-  const rows = Object.entries(qty).filter(([id, q]) => q > 0 && byId[id]).map(([id, q]) => ({o:byId[id], q}))
+  const rows = Object.entries(qty || {}).filter(([id, q]) => q > 0 && byId[id]).map(([id, q]) => ({o:byId[id], q}))
     .sort((a, b) => perPull(a.o) - perPull(b.o));
-  const cost = rows.reduce((t, r) => t + r.o.price * r.q, 0);
-  const units = rows.reduce((t, r) => t + r.o.units * r.q, 0);
-  const have = haveUnits();
-  const totalPulls = Math.floor((units + have) / PULL_UNITS + 1e-9);
-  const bought = units / PULL_UNITS;
-  const monthlyDays = (qty.monthly || 0) * MONTHLY_DAYS;
-  let head = "";
-  if (state.mode === "pulls" && ROUTE === null) head = `<p class="warn">Can't reach that many pulls with what's left in the shop.</p>`;
+  const t = totalsOf(rows);
+  const a = allocation(t);
+  const spare = a.flexPulls - a.toT - a.toD;
+  const tiles = [`<div class="tot"><b>${usd(t.cost)}</b><span>total spend</span></div>`];
+  const bannerTile = (label, tix, tixName, flex) => `<div class="tot"><b>${fmt(tix + flex)}</b><span>${label}: ${fmt(tix)} from ${tixName}${flex ? ` + ${fmt(flex)} from Lumina/Dust` : ""}</span></div>`;
+  if (wantT()) tiles.push(bannerTile("Trekker pulls", a.tix.trekker, "Cerulean", a.toT));
+  if (wantD()) tiles.push(bannerTile("Disc pulls", a.tix.disc, "Gold Disc", a.toD));
+  if (spare > 0 || state.mode !== "pulls") tiles.push(`<div class="tot"><b>${fmt(spare)}</b><span>${state.mode === "pulls" ? "spare pulls of Lumina/Dust" : "Lumina/Dust pulls, either banner"}</span></div>`);
+  tiles.push(`<div class="tot"><b>${t.bought ? usd(t.cost / t.bought) : "—"}</b><span>average per bought pull</span></div>`);
+  const head = state.mode === "pulls" && ROUTE === null ? `<p class="warn">Can't reach that many pulls with what's left in the shop.</p>` : "";
   const table = rows.length ? `<table><tr><th>Buy</th><th class="n">Qty</th><th class="n">Pulls</th><th class="n">Cost</th><th class="n">$/pull</th></tr>${rows.map(r =>
-    `<tr><td>${r.o.name}${r.o.tag ? `<span class="pill">${r.o.tag}</span>` : ""}</td><td class="n">${r.q}</td><td class="n">${(r.o.units*r.q/PULL_UNITS).toFixed(1)}</td><td class="n">${usd(r.o.price*r.q)}</td><td class="n">${usd(perPull(r.o))}</td></tr>`).join("")}</table>`
+    `<tr><td>${r.o.name}${r.o.tag ? `<span class="pill">${r.o.tag}</span>` : ""}</td><td class="n">${r.q}</td><td class="n">${(usablePulls(r.o)*r.q).toFixed(1)}</td><td class="n">${usd(r.o.price*r.q)}</td><td class="n">${usd(perPull(r.o))}</td></tr>`).join("")}</table>`
     : `<p class="note">${state.mode === "custom" ? "Use + on the cards above to build a plan." : "Nothing to buy: what you have already covers it."}</p>`;
-  const leftover = ((units + have) - totalPulls * PULL_UNITS) * UNIT;
-  $("result").innerHTML = head + `<div class="totals">
-      <div class="tot"><b>${usd(cost)}</b><span>total spend</span></div>
-      <div class="tot"><b>${fmt(totalPulls)}</b><span>pulls in all (${bought.toFixed(1)} bought)</span></div>
-      <div class="tot"><b>${bought ? usd(cost / bought) : "—"}</b><span>average per bought pull</span></div>
-      <div class="tot"><b>${fmt(leftover)}</b><span>Lumina/Dust left over</span></div>
-    </div>${table}
+  const leftover = Math.round((t.u - a.flexPulls * PULL_UNITS) * UNIT);
+  const monthlyDays = (qty?.monthly || 0) * MONTHLY_DAYS;
+  $("result").innerHTML = head + `<div class="totals">${tiles.join("")}</div>${table}
+    ${leftover ? `<p class="note">Plus ${fmt(leftover)} Lumina/Dust left over, short of another pull.</p>` : ""}
     ${monthlyDays ? `<p class="note">Counts every monthly pass day: ${monthlyDays} daily logins to collect all of its Dust.</p>` : ""}
     ${state.mode === "custom" && rows.length ? `<button class="clear" id="clearCustom">Clear</button>` : ""}`;
 }
 
 function compute(){
   const items = offers();
-  if (state.mode === "pulls") {
-    const r = routeForPulls(state.goal.pulls, items);
-    ROUTE = r ? r.qty : null;
-  } else if (state.mode === "budget") {
-    ROUTE = routeForBudget(Math.round(state.goal.budget * 100), items).qty;
-  }
+  if (state.mode === "pulls") ROUTE = routeForPulls(items);
+  else if (state.mode === "budget") ROUTE = routeForBudget(items);
   renderShop(items);
   renderResult(items);
   if (ROUTE === null) ROUTE = {};
 }
 
+const BANNER_NOTE = {
+  trekker:"Cerulean Tickets count as pulls; Gold Disc and standard tickets don't. Hard pity is 160 pulls (50/50 on the featured Trekker), and you can pick the featured one at 120 pulls once per banner.",
+  disc:"300 Gold Disc is one pull; Cerulean Tickets and standard tickets don't count. The featured disc is guaranteed by 120 pulls (75/25).",
+  both:"Plan for both limited banners at once: Cerulean Tickets go to the Trekker banner, Gold Disc to the Disc banner, and Lumina/Dust covers whichever falls short.",
+};
+
 function render(){
   document.querySelectorAll("#bannerSeg button").forEach(b => b.classList.toggle("on", b.dataset.banner === state.banner));
   document.querySelectorAll("#modeSeg button").forEach(b => b.classList.toggle("on", b.dataset.mode === state.mode));
-  $("bannerNote").textContent = state.banner === "trekker"
-    ? "Cerulean Tickets count as pulls; Gold Discs and standard tickets don't. Hard pity is 160 pulls (50/50 on the featured Trekker), and you can pick the featured one at 120 pulls once per banner."
-    : "300 Gold Disc is one pull; Cerulean Tickets and standard tickets don't count. The featured disc is guaranteed by 120 pulls (75/25).";
-  $("haveTixLabel").textContent = state.banner === "trekker" ? "Cerulean Tickets you have" : "Gold Disc you have (300 = 1 pull)";
-  $("haveCur").value = state.haveCur; $("haveTix").value = state.haveTix;
-  $("goalWrap").style.display = state.mode === "custom" ? "none" : "";
-  $("goalLabel").textContent = state.mode === "budget" ? "Budget (USD)" : "Pulls you want";
-  $("goal").value = state.mode === "budget" ? state.goal.budget : state.goal.pulls;
-  $("goal").step = state.mode === "budget" ? 5 : 10;
+  $("bannerNote").textContent = BANNER_NOTE[state.banner];
+  $("haveCerWrap").style.display = wantT() ? "" : "none";
+  $("haveGoldWrap").style.display = wantD() ? "" : "none";
+  $("haveCur").value = state.have.cur; $("haveCer").value = state.have.cer; $("haveGold").value = state.have.gold;
+  $("goalTWrap").style.display = state.mode === "pulls" && wantT() ? "" : "none";
+  $("goalDWrap").style.display = state.mode === "pulls" && wantD() ? "" : "none";
+  $("goalBWrap").style.display = state.mode === "budget" ? "" : "none";
+  $("goalT").value = state.goal.trekker; $("goalD").value = state.goal.disc; $("goalB").value = state.goal.budget;
   compute();
   save();
 }
@@ -409,9 +469,12 @@ document.addEventListener("change", e => {
   if (el.dataset.first) { if (el.checked) state.firstUsed[el.dataset.first] = true; else delete state.firstUsed[el.dataset.first]; for (const k of Object.keys(state.custom)) if (k.startsWith(el.dataset.first)) delete state.custom[k]; }
   else if ("monthly" in el.dataset) state.monthlyLeft = Math.min(MONTHLY_MAX_DAYS, num(el));
   else if (el.dataset.bought) state.bought[el.dataset.bought] = num(el);
-  else if (el.id === "haveCur") state.haveCur = num(el);
-  else if (el.id === "haveTix") state.haveTix = num(el);
-  else if (el.id === "goal") { if (state.mode === "budget") state.goal.budget = Math.max(0, Number(el.value) || 0); else state.goal.pulls = num(el); }
+  else if (el.id === "haveCur") state.have.cur = num(el);
+  else if (el.id === "haveCer") state.have.cer = num(el);
+  else if (el.id === "haveGold") state.have.gold = num(el);
+  else if (el.id === "goalT") state.goal.trekker = num(el);
+  else if (el.id === "goalD") state.goal.disc = num(el);
+  else if (el.id === "goalB") state.goal.budget = Math.min(MAX_BUDGET, Math.max(0, Number(el.value) || 0));
   else return;
   render();
 });
