@@ -1,0 +1,448 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stella Sora Pull Planner (Global)</title>
+<meta name="description" content="Cost per pull for every Stella Sora (Global) top-up, pass and bundle, and the cheapest way to reach a pull target or spend a budget in USD.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Stella Sora Pull Planner (Global)">
+<meta property="og:description" content="Cost per pull for every Stella Sora top-up, pass and bundle, and the cheapest route to your pull target.">
+<link rel="icon" href="img/lumina.png">
+<style>
+:root{
+  --sky1:#bfe6ff;--sky2:#eaf6ff;--ink:#22324a;--dim:#6a7d96;--line:#d5e4f2;--panel:#ffffffd9;--panel2:#f4f9ff;
+  --acc:#3a8bff;--acc2:#7a5cff;--gold:#f5b83d;--good:#1fa97a;--mid:#e3a21a;--bad:#e05a6a;
+}
+*{box-sizing:border-box}
+html,body{margin:0;color:var(--ink);font:15px/1.45 "Avenir Next","Segoe UI","Hiragino Sans","Noto Sans JP",system-ui,sans-serif}
+body{min-height:100vh;background:
+  radial-gradient(1200px 500px at 85% -10%,#fff8 0,transparent 60%),
+  radial-gradient(900px 400px at 0% 0%,#ffe9b833 0,transparent 60%),
+  linear-gradient(180deg,var(--sky1) 0,var(--sky2) 420px,#f7fbff 100%)}
+.wrap{max-width:1120px;margin:0 auto;padding:22px 16px 70px}
+header.top{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+h1{margin:0;font-size:28px;letter-spacing:.01em;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+h1 img{width:38px;height:38px}
+.tag{font-size:12px;font-weight:600;background:var(--acc);color:#fff;border-radius:999px;padding:3px 10px}
+.sub{color:var(--dim);font-size:13px;margin-top:4px}
+.panel{background:var(--panel);backdrop-filter:blur(6px);border:1px solid var(--line);border-radius:18px;padding:16px 18px;margin:14px 0;box-shadow:0 6px 24px #2a5c9a14}
+h2{margin:0 0 10px;font-size:19px;display:flex;align-items:center;gap:10px}
+h2 .num{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:linear-gradient(135deg,var(--acc),var(--acc2));color:#fff;font-size:15px}
+h3{margin:14px 0 6px;font-size:15px}
+.note{color:var(--dim);font-size:13px;margin:4px 0 10px}
+.row{display:flex;gap:10px 18px;flex-wrap:wrap;align-items:center}
+.seg{display:inline-flex;background:var(--panel2);border:1px solid var(--line);border-radius:999px;padding:3px}
+.seg button{border:0;background:none;padding:7px 14px;border-radius:999px;font:inherit;color:var(--dim);cursor:pointer;display:flex;align-items:center;gap:6px}
+.seg button img{width:20px;height:20px}
+.seg button.on{background:#fff;color:var(--ink);box-shadow:0 1px 4px #0002;font-weight:600}
+label.f{display:flex;flex-direction:column;gap:3px;font-size:13px;color:var(--dim)}
+input[type=number]{font:inherit;width:110px;padding:7px 9px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink)}
+input[type=number].big{width:150px;font-size:18px;font-weight:600}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px}
+.card{position:relative;background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:4px}
+.card.pick{border-color:var(--acc);box-shadow:0 0 0 2px #3a8bff40}
+.card .icons{display:flex;gap:2px;align-items:center;min-height:34px}
+.card .icons img{width:32px;height:32px;object-fit:contain}
+.card .icons img:only-child{width:auto;height:40px}
+.card .name{font-weight:600}
+.card .val{font-size:13px;color:var(--dim)}
+.card .price{font-weight:700;font-size:16px}
+.card .eff{position:absolute;top:10px;right:10px;font-size:12px;font-weight:700;border-radius:999px;padding:2px 8px;color:#fff}
+.card .limit{font-size:12px;color:var(--dim)}
+.card .qty{position:absolute;bottom:10px;right:10px;font-weight:700;color:var(--acc)}
+.card .stepper{display:flex;align-items:center;gap:6px;margin-top:4px}
+.card .stepper button{width:28px;height:28px;border-radius:8px;border:1px solid var(--line);background:var(--panel2);font:inherit;cursor:pointer}
+.card .stepper span{min-width:22px;text-align:center;font-weight:700}
+.card .opt{font-size:12px;color:var(--dim);display:flex;align-items:center;gap:5px}
+.card.off{opacity:.45}
+.warn{font-size:12px;color:var(--bad)}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line)}
+th{font-size:12px;color:var(--dim);font-weight:600}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+.totals{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:10px 0}
+.tot{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.tot b{display:block;font-size:22px}
+.tot span{font-size:12px;color:var(--dim)}
+details.foot{margin-top:18px;font-size:13px;color:var(--dim)}
+details.foot a{color:var(--acc)}
+.pill{display:inline-block;font-size:11px;border-radius:999px;padding:1px 7px;background:var(--panel2);border:1px solid var(--line);color:var(--dim);margin-left:4px}
+button.clear{border:1px solid var(--line);background:#fff;border-radius:999px;padding:5px 12px;font:inherit;font-size:13px;cursor:pointer}
+@media (max-width:560px){h1{font-size:22px}.cards{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div>
+      <h1><img src="img/lumina.png" alt="">Stella Sora Pull Planner <span class="tag">Global · USD</span></h1>
+      <div class="sub" id="asof"></div>
+    </div>
+  </header>
+
+  <section class="panel">
+    <h2><span class="num">1</span>What are you pulling on?</h2>
+    <div class="row">
+      <div class="seg" id="bannerSeg">
+        <button type="button" data-banner="trekker"><img src="img/cerulean.png" alt="">Limited Trekker</button>
+        <button type="button" data-banner="disc"><img src="img/gold-disc.png" alt="">Limited Disc</button>
+      </div>
+    </div>
+    <p class="note" id="bannerNote"></p>
+    <div class="row">
+      <label class="f">Lumina + Dust you have<input type="number" id="haveCur" min="0" step="10" value="0"></label>
+      <label class="f"><span id="haveTixLabel">Tickets you have</span><input type="number" id="haveTix" min="0" value="0"></label>
+    </div>
+  </section>
+
+  <section class="panel">
+    <h2><span class="num">2</span>The shop</h2>
+    <p class="note">The badge on each card is its cost per pull: green is the cheapest third of what you can still buy, red the dearest. One pull is 300 Lumina or Dust, or one ticket for the banner you picked. Untick a first-time bonus you have already used, and set what you've already bought of capped items.</p>
+    <div id="shop"></div>
+  </section>
+
+  <section class="panel">
+    <h2><span class="num">3</span>Your plan</h2>
+    <div class="row">
+      <div class="seg" id="modeSeg">
+        <button type="button" data-mode="pulls">Reach a pull count</button>
+        <button type="button" data-mode="budget">Spend a budget</button>
+        <button type="button" data-mode="custom">Pick myself</button>
+      </div>
+      <label class="f" id="goalWrap"><span id="goalLabel"></span><input type="number" class="big" id="goal" min="0"></label>
+    </div>
+    <div id="result"></div>
+  </section>
+
+  <details class="foot" open>
+    <summary>Sources and caveats</summary>
+    <div id="foot"></div>
+  </details>
+</div>
+
+<script>
+const AS_OF = "2026-12-21";
+const PULL = 300;
+const UNIT = 5;
+const PULL_UNITS = PULL / UNIT;
+const GOLD_PER_PULL = 300;
+const MONTHLY_DAYS = 30, MONTHLY_REBUY_MAX_LEFT = 180, MONTHLY_DAILY_DUST = 150, MONTHLY_MAX_DAYS = 210;
+
+const ICON = {lumina:"img/lumina.png", dust:"img/dust.png", cerulean:"img/cerulean.png", gold:"img/gold-disc.png", sprout:"img/sprout.png", silver:"img/silver-disc.png", monthly:"img/monthly.png", elite:"img/elite.png"};
+
+const TOPUPS = [
+  {id:"t099", price:99,   base:75,   first:75,   repeat:35},
+  {id:"t299", price:299,  base:230,  first:230,  repeat:120},
+  {id:"t599", price:599,  base:490,  first:490,  repeat:260},
+  {id:"t1199",price:1199, base:1015, first:1015, repeat:565},
+  {id:"t2599",price:2599, base:2200, first:2200, repeat:1240},
+  {id:"t4999",price:4999, base:4300, first:4300, repeat:2540},
+  {id:"t9999",price:9999, base:8500, first:8500, repeat:5130},
+];
+
+const PASSES = [
+  {id:"monthly", name:"Everbright Wishes (Stardust)", price:499, contents:{lumina:600, dust:150*MONTHLY_DAYS},
+   note:"600 Lumina now, then 150 Dust a day for 30 days. Missed days are lost. Stacks to 210 days."},
+  {id:"elite", name:"Startup Grant: Elite", price:899, limit:1, period:"per season", icons:["elite"],
+   contents:{dust:1280, cerulean:3, gold:900, other:"★5 disc choice, materials"},
+   note:"Paid track over all 50 tiers. Royal ($14.99) has the same pull rewards plus 10 tiers and a costume, so it never beats Elite on pulls."},
+];
+
+const SALE_ENDS = "Jan 11, 2027 19:59 UTC-7";
+const BUNDLES = [
+  {id:"ticketDeal", name:"Ticket Deal Set", price:1499, limit:3, period:"per Event Sale", ends:SALE_ENDS, icons:["cerulean"], contents:{cerulean:10}},
+  {id:"discSpecial", name:"Special Disc Set", price:1499, limit:3, period:"per Event Sale", ends:SALE_ENDS, icons:["gold"], contents:{gold:3000}},
+  {id:"ticketValue", name:"Ticket Value Set", price:2299, limit:3, period:"per Event Sale", ends:SALE_ENDS, icons:["cerulean","sprout"], contents:{cerulean:15, sprout:3, other:"3 Deluxe Choice Box"}},
+  {id:"discValue", name:"Disc Value Set", price:2299, limit:3, period:"per Event Sale", ends:SALE_ENDS, icons:["gold","silver"], contents:{gold:4500, silver:900, other:"3 Deluxe Choice Box"}},
+  {id:"ticketDeluxe", name:"Deluxe Ticket Set", price:3299, limit:3, period:"per Event Sale", ends:SALE_ENDS, icons:["cerulean","sprout"], contents:{cerulean:20, sprout:5, other:"5 Deluxe Choice Box"}},
+  {id:"discDeluxe", name:"Deluxe Disc Set", price:3299, limit:3, period:"per Event Sale", ends:SALE_ENDS, icons:["gold","silver"], contents:{gold:6000, silver:1500, other:"5 Deluxe Choice Box"}},
+  {id:"heartfelt", name:"Heartfelt Bundle", price:899, limit:1, period:"per Event Sale", ends:SALE_ENDS, icons:["cerulean"], contents:{cerulean:5, other:"2 gift items"}},
+];
+const UNPRICED = [
+  ["Newcomer Gift: Welcome Pack, Trekker Choice, Cerulean Ticket Set, Gold Disc Set, Sprout Ticket Set", "$0.99–$9.99, one each", "no global source lists the contents (the JP ¥1,480 newcomer pack is 10 limited tickets)"],
+  ["Wishing Special Cerulean Ticket Set / Gold Disc Set", "$17.99, one a month", "contents not published for Global (JP's monthly pack is 10 tickets + 1,200 crystals)"],
+  ["Version 2.3 bundles (Festive Night, Tyrant's Appearance, Record Crescendo, Emblems Bloom, Snowish Supernova)", "not published", "new this version; prices and contents not out yet"],
+  ["Trekker Boost Bundle, weekly Trekker Boost Pack, Disc Tuning Bundle", "$5.99–$11.99", "level-up materials only, no pulls"],
+];
+
+const STORE_KEY = "stella-sora-pull-planner-v1";
+const state = {banner:"trekker", mode:"pulls", goal:{pulls:160, budget:100}, haveCur:0, haveTix:0, firstUsed:{}, bought:{}, monthlyLeft:0, custom:{}};
+
+const $ = id => document.getElementById(id);
+const usd = c => "$" + (c/100).toFixed(2);
+const fmt = n => Math.round(n).toLocaleString("en");
+const num = el => Math.max(0, Math.floor(Number(el.value) || 0));
+
+function load(){
+  try { Object.assign(state, JSON.parse(localStorage.getItem(STORE_KEY) || "{}")); } catch {}
+}
+function save(){ localStorage.setItem(STORE_KEY, JSON.stringify(state)); }
+
+const ticketName = () => state.banner === "trekker" ? "Cerulean Ticket" : "Gold Disc";
+
+function unitsOf(contents){
+  const cur = (contents.lumina || 0) + (contents.dust || 0);
+  const tix = state.banner === "trekker" ? (contents.cerulean || 0) : (contents.gold || 0) / GOLD_PER_PULL;
+  return cur / UNIT + tix * PULL_UNITS;
+}
+
+function monthlyMaxBuys(){
+  const left = state.monthlyLeft;
+  return left > MONTHLY_REBUY_MAX_LEFT ? 0 : Math.floor((MONTHLY_REBUY_MAX_LEFT - left) / MONTHLY_DAYS) + 1;
+}
+
+function offers(){
+  const list = [];
+  for (const t of TOPUPS) {
+    const label = `${fmt(t.base)} Lumina`;
+    if (!state.firstUsed[t.id]) list.push({id:t.id+"f", group:"topup", src:t.id, name:label, tag:"first-time ×2", price:t.price, contents:{lumina:t.base+t.first}, max:1, icons:["lumina"]});
+    list.push({id:t.id+"r", group:"topup", src:t.id, name:label, tag:state.firstUsed[t.id] ? "" : "after first", price:t.price, contents:{lumina:t.base+t.repeat}, max:Infinity, icons:["lumina"]});
+  }
+  for (const p of PASSES) {
+    if (p.id === "monthly") { list.push(monthlyOffer(p)); continue; }
+    list.push({...p, group:"pass", max:Math.max(0, (p.limit ?? Infinity) - (state.bought[p.id] || 0)), icons:p.icons || ["lumina"]});
+  }
+  for (const b of BUNDLES) {
+    if (b.ended && new Date(AS_OF) > new Date(b.ended)) continue;
+    list.push({...b, group:"bundle", max:Math.max(0, (b.limit ?? Infinity) - (state.bought[b.id] || 0))});
+  }
+  return list.map(o => ({...o, units:unitsOf(o.contents)}));
+}
+
+function monthlyOffer(p){
+  return {...p, group:"pass", max:monthlyMaxBuys(), icons:["monthly"], contents:{lumina:p.contents.lumina, dust:MONTHLY_DAILY_DUST * MONTHLY_DAYS}};
+}
+
+const perPull = o => o.units > 0 ? o.price / (o.units / PULL_UNITS) : Infinity;
+
+const haveTixPulls = () => state.banner === "trekker" ? state.haveTix : state.haveTix / GOLD_PER_PULL;
+const haveUnits = () => state.haveCur / UNIT + haveTixPulls() * PULL_UNITS;
+
+function needUnits(pulls){
+  return Math.max(0, pulls * PULL_UNITS - haveUnits());
+}
+
+function routeForPulls(pulls, items){
+  const need = Math.ceil(needUnits(pulls));
+  if (need === 0) return {qty:{}};
+  const {dp, pick} = solveExact(need, items);
+  return dp === Infinity ? null : {qty:pick};
+}
+
+function solveExact(need, items){
+  const pieces = [];
+  for (const it of items) {
+    if (it.units <= 0 || it.max <= 0) continue;
+    let left = Math.min(it.max, Math.ceil(need / it.units)), k = 1;
+    while (left > 0) { const c = Math.min(k, left); pieces.push({it, c, units:it.units*c, price:it.price*c}); left -= c; k *= 2; }
+  }
+  const N = Math.ceil(need);
+  const dp = new Float64Array(N + 1).fill(Infinity); dp[0] = 0;
+  const take = pieces.map(() => new Uint8Array(N + 1));
+  pieces.forEach((p, pi) => {
+    for (let s = N; s >= 1; s--) {
+      const cand = dp[Math.max(0, Math.ceil(s - p.units))] + p.price;
+      if (cand < dp[s]) { dp[s] = cand; take[pi][s] = 1; }
+    }
+  });
+  const qty = {};
+  let s = N;
+  for (let pi = pieces.length - 1; pi >= 0 && s > 0; pi--) {
+    if (take[pi][s]) { qty[pieces[pi].it.id] = (qty[pieces[pi].it.id] || 0) + pieces[pi].c; s = Math.max(0, Math.ceil(s - pieces[pi].units)); }
+  }
+  return {dp:dp[N], pick:qty};
+}
+
+function routeForBudget(cents, items){
+  const usable = items.filter(it => it.units > 0 && it.max > 0 && it.price <= cents);
+  if (!usable.length) return {qty:{}};
+  const pieces = [];
+  for (const it of usable) {
+    let left = Math.min(it.max, Math.floor(cents / it.price)), k = 1;
+    while (left > 0) { const c = Math.min(k, left); pieces.push({it, c, units:it.units*c, price:it.price*c}); left -= c; k *= 2; }
+  }
+  const step = cents > 50000 ? 100 : 1;
+  const B = Math.floor(cents / step);
+  const dp = new Float64Array(B + 1).fill(0);
+  const take = pieces.map(() => new Uint8Array(B + 1));
+  pieces.forEach((p, pi) => {
+    const w = Math.ceil(p.price / step);
+    for (let b = B; b >= w; b--) {
+      const cand = dp[b - w] + p.units;
+      if (cand > dp[b]) { dp[b] = cand; take[pi][b] = 1; }
+    }
+  });
+  const qty = {};
+  let b = B;
+  for (let pi = pieces.length - 1; pi >= 0; pi--) {
+    if (take[pi][b]) { qty[pieces[pi].it.id] = (qty[pieces[pi].it.id] || 0) + pieces[pi].c; b -= Math.ceil(pieces[pi].price / step); }
+  }
+  return {qty};
+}
+
+function effScale(items){
+  const rates = items.filter(o => o.max > 0).map(perPull).filter(isFinite).sort((a, b) => a - b);
+  const at = q => rates[Math.min(rates.length - 1, Math.floor(rates.length * q))];
+  const good = at(1/3), mid = at(2/3);
+  return pp => pp <= good ? "var(--good)" : pp <= mid ? "var(--mid)" : "var(--bad)";
+}
+
+function iconsHtml(icons){ return icons.map(k => `<img src="${ICON[k]}" alt="">`).join(""); }
+
+function contentsText(c){
+  const parts = [];
+  if (c.lumina) parts.push(`${fmt(c.lumina)} Lumina`);
+  if (c.dust) parts.push(`${fmt(c.dust)} Dust`);
+  if (c.cerulean) parts.push(`${c.cerulean} Cerulean`);
+  if (c.gold) parts.push(`${fmt(c.gold)} Gold Disc`);
+  if (c.sprout) parts.push(`${c.sprout} Sprout`);
+  if (c.silver) parts.push(`${fmt(c.silver)} Silver Disc`);
+  if (c.other) parts.push(c.other);
+  return parts.join(" · ");
+}
+
+let ROUTE = {};
+
+function renderShop(items){
+  const effColor = effScale(items);
+  const groups = [["topup","Top-up packs"],["pass","Passes"],["bundle","Bundles"]];
+  const custom = state.mode === "custom";
+  $("shop").innerHTML = groups.map(([g, title]) => {
+    const list = items.filter(o => o.group === g);
+    if (!list.length) return "";
+    return `<h3>${title}</h3><div class="cards">${list.map(o => {
+      const pp = perPull(o);
+      const q = custom ? (state.custom[o.id] || 0) : (ROUTE[o.id] || 0);
+      const capped = o.max !== Infinity;
+      const extra = [];
+      if (o.group === "topup" && o.tag === "first-time ×2") extra.push(`<label class="opt"><input type="checkbox" data-first="${o.src}"> I've used this bonus</label>`);
+      if (o.group === "topup" && state.firstUsed[o.src]) extra.push(`<label class="opt"><input type="checkbox" data-first="${o.src}" checked> First-time bonus used</label>`);
+      if (o.id === "monthly") extra.push(`<label class="opt">Days left on it <input type="number" data-monthly min="0" max="${MONTHLY_MAX_DAYS}" value="${state.monthlyLeft}" style="width:70px;padding:3px 6px"></label>`);
+      if (o.group !== "topup" && o.id !== "monthly" && o.limit != null) extra.push(`<label class="opt">Already bought <input type="number" data-bought="${o.id}" min="0" max="${o.limit}" value="${state.bought[o.id] || 0}" style="width:60px;padding:3px 6px"></label>`);
+      const stepper = custom && o.max > 0 ? `<div class="stepper"><button type="button" data-dec="${o.id}">−</button><span>${q}</span><button type="button" data-inc="${o.id}">+</button></div>` : "";
+      return `<div class="card${q ? " pick" : ""}${o.max <= 0 || !isFinite(pp) ? " off" : ""}">
+        ${isFinite(pp) ? `<span class="eff" style="background:${effColor(pp)}">${usd(pp)}/pull</span>` : `<span class="eff" style="background:var(--dim)">no ${ticketName()}</span>`}
+        <div class="icons">${iconsHtml(o.icons)}</div>
+        <div class="name">${o.name}${o.tag ? `<span class="pill">${o.tag}</span>` : ""}</div>
+        <div class="val">${contentsText(o.contents)}</div>
+        <div class="val">= ${(o.units / PULL_UNITS).toFixed(1)} pulls</div>
+        ${o.note ? `<div class="limit">${o.note}</div>` : ""}
+        ${capped ? `<div class="limit">${o.max <= 0 ? "None left to buy" : `Can buy ${o.max} more`}${o.period ? ` (${o.period})` : ""}</div>` : ""}
+        ${o.ends ? `<div class="limit">On sale until ${o.ends}</div>` : ""}
+        ${extra.join("")}
+        <div class="price">${usd(o.price)}</div>
+        ${stepper}
+        ${!custom && q ? `<span class="qty">×${q}</span>` : ""}
+      </div>`;
+    }).join("")}</div>`;
+  }).join("");
+}
+
+function renderResult(items){
+  const byId = Object.fromEntries(items.map(o => [o.id, o]));
+  const qty = state.mode === "custom" ? state.custom : ROUTE;
+  const rows = Object.entries(qty).filter(([id, q]) => q > 0 && byId[id]).map(([id, q]) => ({o:byId[id], q}))
+    .sort((a, b) => perPull(a.o) - perPull(b.o));
+  const cost = rows.reduce((t, r) => t + r.o.price * r.q, 0);
+  const units = rows.reduce((t, r) => t + r.o.units * r.q, 0);
+  const have = haveUnits();
+  const totalPulls = Math.floor((units + have) / PULL_UNITS + 1e-9);
+  const bought = units / PULL_UNITS;
+  const monthlyDays = (qty.monthly || 0) * MONTHLY_DAYS;
+  let head = "";
+  if (state.mode === "pulls" && ROUTE === null) head = `<p class="warn">Can't reach that many pulls with what's left in the shop.</p>`;
+  const table = rows.length ? `<table><tr><th>Buy</th><th class="n">Qty</th><th class="n">Pulls</th><th class="n">Cost</th><th class="n">$/pull</th></tr>${rows.map(r =>
+    `<tr><td>${r.o.name}${r.o.tag ? `<span class="pill">${r.o.tag}</span>` : ""}</td><td class="n">${r.q}</td><td class="n">${(r.o.units*r.q/PULL_UNITS).toFixed(1)}</td><td class="n">${usd(r.o.price*r.q)}</td><td class="n">${usd(perPull(r.o))}</td></tr>`).join("")}</table>`
+    : `<p class="note">${state.mode === "custom" ? "Use + on the cards above to build a plan." : "Nothing to buy: what you have already covers it."}</p>`;
+  const leftover = ((units + have) - totalPulls * PULL_UNITS) * UNIT;
+  $("result").innerHTML = head + `<div class="totals">
+      <div class="tot"><b>${usd(cost)}</b><span>total spend</span></div>
+      <div class="tot"><b>${fmt(totalPulls)}</b><span>pulls in all (${bought.toFixed(1)} bought)</span></div>
+      <div class="tot"><b>${bought ? usd(cost / bought) : "—"}</b><span>average per bought pull</span></div>
+      <div class="tot"><b>${fmt(leftover)}</b><span>Lumina/Dust left over</span></div>
+    </div>${table}
+    ${monthlyDays ? `<p class="note">Counts every monthly pass day: ${monthlyDays} daily logins to collect all of its Dust.</p>` : ""}
+    ${state.mode === "custom" && rows.length ? `<button class="clear" id="clearCustom">Clear</button>` : ""}`;
+}
+
+function compute(){
+  const items = offers();
+  if (state.mode === "pulls") {
+    const r = routeForPulls(state.goal.pulls, items);
+    ROUTE = r ? r.qty : null;
+  } else if (state.mode === "budget") {
+    ROUTE = routeForBudget(Math.round(state.goal.budget * 100), items).qty;
+  }
+  renderShop(items);
+  renderResult(items);
+  if (ROUTE === null) ROUTE = {};
+}
+
+function render(){
+  document.querySelectorAll("#bannerSeg button").forEach(b => b.classList.toggle("on", b.dataset.banner === state.banner));
+  document.querySelectorAll("#modeSeg button").forEach(b => b.classList.toggle("on", b.dataset.mode === state.mode));
+  $("bannerNote").textContent = state.banner === "trekker"
+    ? "Cerulean Tickets count as pulls; Gold Discs and standard tickets don't. Hard pity is 160 pulls (50/50 on the featured Trekker), and you can pick the featured one at 120 pulls once per banner."
+    : "300 Gold Disc is one pull; Cerulean Tickets and standard tickets don't count. The featured disc is guaranteed by 120 pulls (75/25).";
+  $("haveTixLabel").textContent = state.banner === "trekker" ? "Cerulean Tickets you have" : "Gold Disc you have (300 = 1 pull)";
+  $("haveCur").value = state.haveCur; $("haveTix").value = state.haveTix;
+  $("goalWrap").style.display = state.mode === "custom" ? "none" : "";
+  $("goalLabel").textContent = state.mode === "budget" ? "Budget (USD)" : "Pulls you want";
+  $("goal").value = state.mode === "budget" ? state.goal.budget : state.goal.pulls;
+  $("goal").step = state.mode === "budget" ? 5 : 10;
+  compute();
+  save();
+}
+
+document.addEventListener("click", e => {
+  const b = e.target.closest("button");
+  if (!b) return;
+  if (b.dataset.banner) { state.banner = b.dataset.banner; render(); }
+  else if (b.dataset.mode) { if (b.dataset.mode === "custom" && state.mode !== "custom" && !Object.keys(state.custom).length) state.custom = {...ROUTE}; state.mode = b.dataset.mode; render(); }
+  else if (b.dataset.inc) { const it = offers().find(o => o.id === b.dataset.inc); const q = state.custom[it.id] || 0; if (q < it.max) state.custom[it.id] = q + 1; render(); }
+  else if (b.dataset.dec) { const q = state.custom[b.dataset.dec] || 0; if (q > 1) state.custom[b.dataset.dec] = q - 1; else delete state.custom[b.dataset.dec]; render(); }
+  else if (b.id === "clearCustom") { state.custom = {}; render(); }
+});
+document.addEventListener("change", e => {
+  const el = e.target;
+  if (el.dataset.first) { if (el.checked) state.firstUsed[el.dataset.first] = true; else delete state.firstUsed[el.dataset.first]; for (const k of Object.keys(state.custom)) if (k.startsWith(el.dataset.first)) delete state.custom[k]; }
+  else if ("monthly" in el.dataset) state.monthlyLeft = Math.min(MONTHLY_MAX_DAYS, num(el));
+  else if (el.dataset.bought) state.bought[el.dataset.bought] = num(el);
+  else if (el.id === "haveCur") state.haveCur = num(el);
+  else if (el.id === "haveTix") state.haveTix = num(el);
+  else if (el.id === "goal") { if (state.mode === "budget") state.goal.budget = Math.max(0, Number(el.value) || 0); else state.goal.pulls = num(el); }
+  else return;
+  render();
+});
+
+function renderFoot(){
+  $("asof").textContent = `Prices checked ${AS_OF}. Global server only; app-store prices outside the US can differ.`;
+  $("foot").innerHTML = FOOT;
+}
+const SRC = [
+  ["Top-up packs, bonuses, monthly pass", "https://stellasora.miraheze.org/wiki/Shop", "community wiki Shop page, edited 2026-10-20"],
+  ["Event Sale bundle contents and limits", "https://stellasora.miraheze.org/wiki/Shop/history", "wiki Shop history, unchanged from Dec 2025 to Sep 2026"],
+  ["Startup Grant rewards", "https://stellasora.miraheze.org/wiki/Startup_Grant", "wiki, 50-tier table, edited 2026-05-03"],
+  ["Pull cost, rates and pity", "https://stellasora.miraheze.org/wiki/Recruit", "wiki Recruit page, edited 2026-02-03"],
+  ["Version 2.3 sale dates", "https://stellasora.global/news/5401", "official notice"],
+  ["$99.99, $14.99 and $32.99 prices", "https://apps.apple.com/us/app/-/id6738407069", "US App Store in-app purchase list"],
+];
+const ASSUME = [
+  "Lumina counts 1:1 as Dust (300 a pull). No Global source states the rate.",
+  "The 490 Lumina pack is $5.99 (wiki); one reseller lists $4.99. The 1,015 pack is 1,050 at one reseller.",
+  "Every Event Sale is assumed to carry the standard eight bundles at their usual prices; the 2.3 notice names them but gives no prices.",
+  "Deluxe Choice Boxes, Silver Disc, Sprout Tickets and materials count as zero pulls for a limited banner.",
+  "Prices are US App Store USD. The Yostar Top-Up Center is said to be a little cheaper; other storefronts and currencies differ.",
+];
+const FOOT = `<h3>Sources</h3><ul>${SRC.map(([what, url, desc]) => `<li>${what}: <a href="${url}" target="_blank" rel="noopener">${desc}</a></li>`).join("")}</ul>
+<h3>Assumptions</h3><ul>${ASSUME.map(a => `<li>${a}</li>`).join("")}</ul>
+<h3>Left out: no pull value known</h3><table><tr><th>Item</th><th>Price</th><th>Why</th></tr>${UNPRICED.map(r => `<tr>${r.map(c => `<td>${c}</td>`).join("")}</tr>`).join("")}</table>
+<p>Unofficial fan tool, not affiliated with Yostar. Item icons belong to Yostar, via the Stella Sora community wiki. Your inputs stay in this browser.</p>`;
+
+load();
+renderFoot();
+render();
+</script>
+</body>
+</html>
