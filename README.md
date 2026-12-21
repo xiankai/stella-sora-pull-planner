@@ -7,3 +7,5 @@ Sources and assumptions are listed at the bottom of the page. Your inputs stay i
 Unofficial fan tool, built with Claude Code. Not affiliated with or endorsed by Yostar. Item icons belong to Yostar, via the Stella Sora community wiki.
 
 <!-- throwaway safe test -->
+
+second safe test edit
