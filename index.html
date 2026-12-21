@@ -71,57 +71,65 @@ details.foot a{color:var(--acc)}
 .pill{display:inline-block;font-size:11px;border-radius:999px;padding:1px 7px;background:var(--panel2);border:1px solid var(--line);color:var(--dim);margin-left:4px}
 button.clear{border:1px solid var(--line);background:#fff;border-radius:999px;padding:5px 12px;font:inherit;font-size:13px;cursor:pointer}
 @media (max-width:560px){h1{font-size:22px}.cards{grid-template-columns:1fr 1fr}}
+.toggles{display:flex;gap:10px;flex-wrap:wrap}
+.cur{display:flex;align-items:center;gap:6px;color:var(--dim);font-size:13px}
+.cur select{font:inherit;padding:6px 8px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);min-width:130px}
+.cur .ico{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 </style>
 </head>
 <body>
 <div class="wrap">
   <header class="top">
     <div>
-      <h1><img src="img/lumina.png" alt="">Stella Sora Pull Planner <span class="tag">Global · USD</span></h1>
+      <h1><img src="img/lumina.png" alt=""><span data-t="title"></span> <span class="tag" data-t="tag"></span></h1>
       <div class="sub" id="asof"></div>
+    </div>
+    <div class="toggles">
+      <label class="cur" data-t-title="language"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z"/></svg><select id="langSel"></select></label>
+      <label class="cur" data-t-title="currency"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5h-5a2 2 0 0 0 0 4h3a2 2 0 0 1 0 4h-5M12 6.5v11"/></svg><select id="curSel"></select></label>
     </div>
   </header>
 
   <section class="panel">
-    <h2><span class="num">1</span>What are you pulling on?</h2>
+    <h2><span class="num">1</span><span data-t="step1"></span></h2>
     <div class="row">
       <div class="seg" id="bannerSeg">
-        <button type="button" data-banner="trekker"><img src="img/cerulean.png" alt="">Limited Trekker</button>
-        <button type="button" data-banner="disc"><img src="img/gold-disc.png" alt="">Limited Disc</button>
-        <button type="button" data-banner="both"><img src="img/cerulean.png" alt=""><img src="img/gold-disc.png" alt="">Both</button>
+        <button type="button" data-banner="trekker"><img src="img/cerulean.png" alt=""><span data-t="bannerTrekker"></span></button>
+        <button type="button" data-banner="disc"><img src="img/gold-disc.png" alt=""><span data-t="bannerDisc"></span></button>
+        <button type="button" data-banner="both"><img src="img/cerulean.png" alt=""><img src="img/gold-disc.png" alt=""><span data-t="bannerBoth"></span></button>
       </div>
     </div>
     <p class="note" id="bannerNote"></p>
     <div class="row">
-      <label class="f">Lumina + Dust you have<input type="number" id="haveCur" min="0" step="10" value="0"></label>
-      <label class="f" id="haveCerWrap">Cerulean Tickets you have<input type="number" id="haveCer" min="0" value="0"></label>
-      <label class="f" id="haveGoldWrap">Gold Disc you have (300 = 1 pull)<input type="number" id="haveGold" min="0" step="30" value="0"></label>
+      <label class="f"><span data-t="haveCur"></span><input type="number" id="haveCur" min="0" step="10" value="0"></label>
+      <label class="f" id="haveCerWrap"><span data-t="haveCer"></span><input type="number" id="haveCer" min="0" value="0"></label>
+      <label class="f" id="haveGoldWrap"><span data-t="haveGold"></span><input type="number" id="haveGold" min="0" step="30" value="0"></label>
     </div>
   </section>
 
   <section class="panel">
-    <h2><span class="num">2</span>The shop</h2>
-    <p class="note">The badge on each card is its cost per pull: green is the cheapest third of what you can still buy, red the dearest. One pull is 300 Lumina or Dust (either banner), one Cerulean Ticket (Trekker banner) or 300 Gold Disc (Disc banner). Untick a first-time bonus you have already used, and set what you've already bought of capped items.</p>
+    <h2><span class="num">2</span><span data-t="step2"></span></h2>
+    <p class="note" data-t="shopNote"></p>
     <div id="shop"></div>
   </section>
 
   <section class="panel">
-    <h2><span class="num">3</span>Your plan</h2>
+    <h2><span class="num">3</span><span data-t="step3"></span></h2>
     <div class="row">
       <div class="seg" id="modeSeg">
-        <button type="button" data-mode="pulls">Reach a pull count</button>
-        <button type="button" data-mode="budget">Spend a budget</button>
-        <button type="button" data-mode="custom">Pick myself</button>
+        <button type="button" data-mode="pulls"><span data-t="modePulls"></span></button>
+        <button type="button" data-mode="budget"><span data-t="modeBudget"></span></button>
+        <button type="button" data-mode="custom"><span data-t="modeCustom"></span></button>
       </div>
-      <label class="f" id="goalTWrap">Trekker pulls you want<input type="number" class="big" id="goalT" min="0" step="10"></label>
-      <label class="f" id="goalDWrap">Disc pulls you want<input type="number" class="big" id="goalD" min="0" step="10"></label>
-      <label class="f" id="goalBWrap">Budget (USD)<input type="number" class="big" id="goalB" min="0" max="2000" step="5"></label>
+      <label class="f" id="goalTWrap"><span data-t="goalT"></span><input type="number" class="big" id="goalT" min="0" step="10"></label>
+      <label class="f" id="goalDWrap"><span data-t="goalD"></span><input type="number" class="big" id="goalD" min="0" step="10"></label>
+      <label class="f" id="goalBWrap"><span id="goalBLabel"></span><input type="number" class="big" id="goalB" min="0"></label>
     </div>
     <div id="result"></div>
   </section>
 
   <details class="foot" open>
-    <summary>Sources and caveats</summary>
+    <summary data-t="footSummary"></summary>
     <div id="foot"></div>
   </details>
 </div>
@@ -133,61 +141,390 @@ const UNIT = 5;
 const PULL_UNITS = PULL / UNIT;
 const GOLD_PER_PULL = 300;
 const MONTHLY_DAYS = 30, MONTHLY_REBUY_MAX_LEFT = 180, MONTHLY_DAILY_DUST = 150, MONTHLY_MAX_DAYS = 210;
+const SALE_ENDS = new Date("2027-01-12T02:59:00Z");
+const BUDGET_DP_MAX_STEPS = 400000;
 
 const ICON = {lumina:"img/lumina.png", dust:"img/dust.png", cerulean:"img/cerulean.png", gold:"img/gold-disc.png", sprout:"img/sprout.png", silver:"img/silver-disc.png", monthly:"img/monthly.png", elite:"img/elite.png"};
 
 const TOPUPS = [
-  {id:"t099", price:99,   base:75,   first:75,   repeat:35},
-  {id:"t299", price:299,  base:230,  first:230,  repeat:120},
-  {id:"t599", price:599,  base:490,  first:490,  repeat:260},
-  {id:"t1199",price:1199, base:1015, first:1015, repeat:565},
-  {id:"t2599",price:2599, base:2200, first:2200, repeat:1240},
-  {id:"t4999",price:4999, base:4300, first:4300, repeat:2540},
-  {id:"t9999",price:9999, base:8500, first:8500, repeat:5130},
+  {id:"t099", usd:"0.99",  base:75,   first:75,   repeat:35},
+  {id:"t299", usd:"2.99",  base:230,  first:230,  repeat:120},
+  {id:"t599", usd:"5.99",  base:490,  first:490,  repeat:260},
+  {id:"t1199",usd:"11.99", base:1015, first:1015, repeat:565},
+  {id:"t2599",usd:"25.99", base:2200, first:2200, repeat:1240},
+  {id:"t4999",usd:"49.99", base:4300, first:4300, repeat:2540},
+  {id:"t9999",usd:"99.99", base:8500, first:8500, repeat:5130},
 ];
 
 const PASSES = [
-  {id:"monthly", name:"Everbright Wishes (Stardust)", price:499, contents:{lumina:600, dust:150*MONTHLY_DAYS},
-   note:"600 Lumina now, then 150 Dust a day for 30 days. Missed days are lost. Stacks to 210 days."},
-  {id:"elite", name:"Startup Grant: Elite", price:899, limit:1, period:"per season", icons:["elite"],
-   contents:{dust:1280, cerulean:3, gold:900, other:"★5 disc choice, materials"},
-   note:"Paid track over all 50 tiers. Royal ($14.99) has the same pull rewards plus 10 tiers and a costume, so it never beats Elite on pulls."},
+  {id:"monthly", usd:"4.99", icons:["monthly"], contents:{lumina:600, dust:MONTHLY_DAILY_DUST * MONTHLY_DAYS}},
+  {id:"elite", usd:"8.99", limit:1, period:"perSeason", icons:["elite"], contents:{dust:1280, cerulean:3, gold:900, other:"eliteOther"}},
 ];
 
-const SALE_ENDS = "Jan 11, 2027 19:59 UTC-7";
 const BUNDLES = [
-  {id:"ticketDeal", name:"Ticket Deal Set", price:1499, limit:3, period:"per Event Sale", ends:SALE_ENDS, icons:["cerulean"], contents:{cerulean:10}},
-  {id:"discSpecial", name:"Special Disc Set", price:1499, limit:3, period:"per Event Sale", ends:SALE_ENDS, icons:["gold"], contents:{gold:3000}},
-  {id:"ticketValue", name:"Ticket Value Set", price:2299, limit:3, period:"per Event Sale", ends:SALE_ENDS, icons:["cerulean","sprout"], contents:{cerulean:15, sprout:3, other:"3 Deluxe Choice Box"}},
-  {id:"discValue", name:"Disc Value Set", price:2299, limit:3, period:"per Event Sale", ends:SALE_ENDS, icons:["gold","silver"], contents:{gold:4500, silver:900, other:"3 Deluxe Choice Box"}},
-  {id:"ticketDeluxe", name:"Deluxe Ticket Set", price:3299, limit:3, period:"per Event Sale", ends:SALE_ENDS, icons:["cerulean","sprout"], contents:{cerulean:20, sprout:5, other:"5 Deluxe Choice Box"}},
-  {id:"discDeluxe", name:"Deluxe Disc Set", price:3299, limit:3, period:"per Event Sale", ends:SALE_ENDS, icons:["gold","silver"], contents:{gold:6000, silver:1500, other:"5 Deluxe Choice Box"}},
-  {id:"heartfelt", name:"Heartfelt Bundle", price:899, limit:1, period:"per Event Sale", ends:SALE_ENDS, icons:["cerulean"], contents:{cerulean:5, other:"2 gift items"}},
+  {id:"ticketDeal",   usd:"14.99", limit:3, icons:["cerulean"], contents:{cerulean:10}},
+  {id:"discSpecial",  usd:"14.99", limit:3, icons:["gold"], contents:{gold:3000}},
+  {id:"ticketValue",  usd:"22.99", limit:3, icons:["cerulean","sprout"], contents:{cerulean:15, sprout:3, choiceBox:3}},
+  {id:"discValue",    usd:"22.99", limit:3, icons:["gold","silver"], contents:{gold:4500, silver:900, choiceBox:3}},
+  {id:"ticketDeluxe", usd:"32.99", limit:3, icons:["cerulean","sprout"], contents:{cerulean:20, sprout:5, choiceBox:5}},
+  {id:"discDeluxe",   usd:"32.99", limit:3, icons:["gold","silver"], contents:{gold:6000, silver:1500, choiceBox:5}},
+  {id:"heartfelt",    usd:"8.99",  limit:1, icons:["cerulean"], contents:{cerulean:5, other:"heartfeltOther"}},
+].map(b => ({...b, period:"perSale", ends:SALE_ENDS}));
+
+const CURRENCIES = {
+  USD:{symbol:"US$", whole:false, prices:{"0.99":99,"2.99":299,"4.99":499,"5.99":599,"8.99":899,"11.99":1199,"14.99":1499,"22.99":2299,"25.99":2599,"32.99":3299,"49.99":4999,"99.99":9999}},
+};
+const PRICE_SOURCE = {USD:"usStore"};
+
+const ZONE_CURRENCY = [
+  [/^Asia\/Tokyo$/, "JPY"], [/^Asia\/Seoul$/, "KRW"], [/^Asia\/Taipei$/, "TWD"],
+  [/^Asia\/(Hong_Kong|Macau)$/, "HKD"], [/^Asia\/Singapore$/, "SGD"], [/^Asia\/(Kuala_Lumpur|Kuching)$/, "MYR"],
+  [/^Asia\/Bangkok$/, "THB"], [/^Asia\/(Jakarta|Makassar|Jayapura|Pontianak)$/, "IDR"], [/^Asia\/Manila$/, "PHP"],
+  [/^Asia\/(Ho_Chi_Minh|Saigon)$/, "VND"], [/^Asia\/(Kolkata|Calcutta)$/, "INR"],
+  [/^Australia\//, "AUD"], [/^Europe\/(London|Belfast)$/, "GBP"],
+  [/^Europe\/(Berlin|Paris|Madrid|Rome|Amsterdam|Brussels|Vienna|Dublin|Lisbon|Helsinki|Athens|Bratislava|Ljubljana|Tallinn|Riga|Vilnius|Luxembourg|Malta|Monaco|Zagreb|Andorra|San_Marino|Vatican|Podgorica|Busingen)$|^(Asia\/Nicosia|Europe\/Nicosia|Atlantic\/(Canary|Madeira|Azores))$/, "EUR"],
+  [/^America\/(Toronto|Vancouver|Edmonton|Winnipeg|Halifax|St_Johns|Regina|Montreal|Moncton|Glace_Bay|Goose_Bay|Whitehorse|Dawson|Dawson_Creek|Yellowknife|Iqaluit|Rankin_Inlet|Swift_Current|Creston|Fort_Nelson|Cambridge_Bay|Inuvik|Atikokan|Blanc-Sablon|Resolute|Rainy_River|Thunder_Bay|Nipigon|Pangnirtung)$/, "CAD"],
+  [/^America\/(Sao_Paulo|Bahia|Fortaleza|Recife|Belem|Manaus|Cuiaba|Campo_Grande|Porto_Velho|Boa_Vista|Rio_Branco|Maceio|Araguaina|Santarem|Eirunepe|Noronha)$/, "BRL"],
+  [/^America\/(Mexico_City|Cancun|Monterrey|Tijuana|Chihuahua|Merida|Hermosillo|Mazatlan|Matamoros|Ojinaga|Bahia_Banderas|Ciudad_Juarez)$/, "MXN"],
 ];
-const UNPRICED = [
-  ["Newcomer Gift: Welcome Pack, Trekker Choice, Cerulean Ticket Set, Gold Disc Set, Sprout Ticket Set", "$0.99–$9.99, one each", "no global source lists the contents (the JP ¥1,480 newcomer pack is 10 limited tickets)"],
-  ["Wishing Special Cerulean Ticket Set / Gold Disc Set", "$17.99, one a month", "contents not published for Global (JP's monthly pack is 10 tickets + 1,200 crystals)"],
-  ["Version 2.3 bundles (Festive Night, Tyrant's Appearance, Record Crescendo, Emblems Bloom, Snowish Supernova)", "not published", "new this version; prices and contents not out yet"],
-  ["Trekker Boost Bundle, weekly Trekker Boost Pack, Disc Tuning Bundle", "$5.99–$11.99", "level-up materials only, no pulls"],
-];
+
+const LANGS = {en:"English", ja:"日本語", ko:"한국어", "zh-TW":"繁體中文", "zh-CN":"简体中文"};
+
+const NAMES = {
+  en:{lumina:"Lumina", dust:"Dust", cerulean:"Cerulean Ticket", gold:"Gold Disc", sprout:"Sprout Ticket", silver:"Silver Disc", choiceBox:"Deluxe Choice Box",
+    monthly:"Everbright Wishes (Stardust)", elite:"Startup Grant: Elite", royal:"Royal",
+    ticketDeal:"Ticket Deal Set", discSpecial:"Special Disc Set", ticketValue:"Ticket Value Set", discValue:"Disc Value Set",
+    ticketDeluxe:"Deluxe Ticket Set", discDeluxe:"Deluxe Disc Set", heartfelt:"Heartfelt Bundle"},
+};
+
+const T = {
+  en:{
+    docTitle:"Stella Sora Pull Planner (Global)", title:"Stella Sora Pull Planner", tag:"Global",
+    language:"Language", currency:"Currency",
+    asof:"Prices checked {date}. Global server only.",
+    step1:"What are you pulling on?", bannerTrekker:"Limited Trekker", bannerDisc:"Limited Disc", bannerBoth:"Both",
+    noteTrekker:"Cerulean Tickets count as pulls; Gold Disc and standard tickets don't. Hard pity is 160 pulls (50/50 on the featured Trekker), and you can pick the featured one at 120 pulls once per banner.",
+    noteDisc:"300 Gold Disc is one pull; Cerulean Tickets and standard tickets don't count. The featured disc is guaranteed by 120 pulls (75/25).",
+    noteBoth:"Plan for both limited banners at once: Cerulean Tickets go to the Trekker banner, Gold Disc to the Disc banner, and Lumina/Dust covers whichever falls short.",
+    haveCur:"Lumina + Dust you have", haveCer:"Cerulean Tickets you have", haveGold:"Gold Disc you have (300 = 1 pull)",
+    step2:"The shop",
+    shopNote:"The badge on each card is its cost per pull: green is the cheapest third of what you can still buy, red the dearest. One pull is 300 Lumina or Dust (either banner), one Cerulean Ticket (Trekker banner) or 300 Gold Disc (Disc banner). Tick a first-time bonus you have already used, and set what you've already bought of capped items.",
+    catTopup:"Top-up packs", catPass:"Passes", catBundle:"Event Sale bundles",
+    perPull:"{p}/pull", noTicket:"no {t}", limitedTicket:"limited ticket", pullsEq:"= {n} pulls",
+    firstTag:"first-time ×2", afterFirst:"after first", usedBonus:"I've used this bonus", bonusUsed:"First-time bonus used",
+    daysLeft:"Days left on it", alreadyBought:"Already bought", canBuy:"Can buy {n} more", noneLeft:"None left to buy",
+    perSeason:"per season", perSale:"per Event Sale", saleUntil:"On sale until {d}",
+    monthlyNote:"600 Lumina now, then 150 Dust a day for 30 days. Missed days are lost. Stacks to 210 days.",
+    eliteNote:"Paid track over all 50 tiers. Royal ({royal}) has the same pull rewards plus 10 tiers and a costume, so it never beats Elite on pulls.",
+    eliteOther:"★5 disc choice, materials", heartfeltOther:"2 gift items",
+    step3:"Your plan", modePulls:"Reach a pull count", modeBudget:"Spend a budget", modeCustom:"Pick myself",
+    goalT:"Trekker pulls you want", goalD:"Disc pulls you want", goalB:"Budget ({cur})",
+    totalSpend:"total spend", trekkerPulls:"Trekker pulls", discPulls:"Disc pulls",
+    fromTix:"{label}: {n} from {name}", plusFlex:" + {n} from Lumina/Dust",
+    spare:"spare pulls of Lumina/Dust", flexEither:"Lumina/Dust pulls, either banner", avg:"average per bought pull",
+    cantReach:"Can't reach that many pulls with what's left in the shop.",
+    thBuy:"Buy", thQty:"Qty", thPulls:"Pulls", thCost:"Cost", thPer:"Per pull",
+    customHint:"Use + on the cards above to build a plan.", nothing:"Nothing to buy: what you have already covers it.",
+    leftover:"Plus {n} Lumina/Dust left over, short of another pull.",
+    monthlyDays:"Counts every monthly pass day: {n} daily logins to collect all of its Dust.",
+    clear:"Clear",
+    footSummary:"Sources and caveats", srcHead:"Sources", assumeHead:"Assumptions", leftHead:"Left out: no pull value known",
+    thItem:"Item", thPrice:"Price", thWhy:"Why",
+    src:[
+      ["Top-up packs, bonuses, monthly pass","https://stellasora.miraheze.org/wiki/Shop","community wiki Shop page, edited 2026-10-20"],
+      ["Event Sale bundle contents and limits","https://stellasora.miraheze.org/wiki/Shop/history","wiki Shop history, unchanged from Dec 2025 to Sep 2026"],
+      ["Startup Grant rewards","https://stellasora.miraheze.org/wiki/Startup_Grant","wiki, 50-tier table, edited 2026-05-03"],
+      ["Pull cost, rates and pity","https://stellasora.miraheze.org/wiki/Recruit","wiki Recruit page, edited 2026-02-03"],
+      ["Version 2.3 sale dates","https://stellasora.global/news/5401","official notice"],
+      ["Prices","https://apps.apple.com/us/app/-/id6738407069","App Store in-app purchase lists"],
+    ],
+    assume:[
+      "Lumina counts 1:1 as Dust (300 a pull). No Global source states the rate.",
+      "The 490 Lumina pack is US$5.99 (wiki); one reseller lists US$4.99. The 1,015 pack is 1,050 at one reseller.",
+      "The 2.3 Event Sale is assumed to carry the standard eight bundles at their usual prices; the notice names them but gives no prices.",
+      "Deluxe Choice Boxes, Silver Disc, Sprout Tickets and materials count as zero pulls for a limited banner.",
+      "Prices are App Store prices for the chosen currency's storefront. The Yostar Top-Up Center is said to be a little cheaper; Google Play and Steam can differ.",
+    ],
+    unpriced:[
+      ["Newcomer Gift: Welcome Pack, Trekker Choice, Cerulean Ticket Set, Gold Disc Set, Sprout Ticket Set","US$0.99–9.99, one each","No Global source lists the contents (the JP server's newcomer pack is 10 limited tickets)."],
+      ["Wishing Special Cerulean Ticket Set / Gold Disc Set","US$17.99, one a month","Contents not published for Global (the JP server's monthly pack is 10 tickets + 1,200 crystals)."],
+      ["Version 2.3 bundles (Festive Night, Tyrant's Appearance, Record Crescendo, Emblems Bloom, Snowish Supernova)","not published","New this version; prices and contents aren't out yet."],
+      ["Trekker Boost Bundle, weekly Trekker Boost Pack, Disc Tuning Bundle","US$5.99–11.99","Level-up materials only, no pulls."],
+    ],
+    disclaimer:"Unofficial fan tool, not affiliated with Yostar. Item icons belong to Yostar, via the Stella Sora community wiki. Your inputs stay in this browser.",
+  },
+
+  ja:{
+    docTitle:"ステラソラ ガチャ単価プランナー（グローバル版）", title:"ステラソラ ガチャ単価プランナー", tag:"グローバル版",
+    language:"言語", currency:"通貨",
+    asof:"価格確認日：{date}。グローバル版のみ。",
+    step1:"どのガチャを引く？", bannerTrekker:"限定旅人", bannerDisc:"限定ディスク", bannerBoth:"両方",
+    noteTrekker:"{cerulean}は1枚で1回。{gold}と恒常チケットは含みません。天井は160回（ピックアップ旅人は50/50）、120回で1度だけピックアップを選択できます。",
+    noteDisc:"{gold}300で1回。{cerulean}と恒常チケットは含みません。ピックアップディスクは120回までに確定（75/25）。",
+    noteBoth:"両方の限定ガチャをまとめて計画：{cerulean}は旅人ガチャ、{gold}はディスクガチャへ。足りない方を{lumina}/{dust}で補います。",
+    haveCur:"手持ちの{lumina}＋{dust}", haveCer:"手持ちの{cerulean}", haveGold:"手持ちの{gold}（300で1回）",
+    step2:"ショップ",
+    shopNote:"カード右上のバッジは1回あたりの価格：購入可能な中で安い3分の1が緑、高い3分の1が赤。1回＝{lumina}/{dust}300（どちらのガチャでも可）、{cerulean}1枚（旅人ガチャ）、{gold}300（ディスクガチャ）。使用済みの初回ボーナスにチェックを入れ、上限のある商品は購入済み数を入力してください。",
+    catTopup:"チャージパック", catPass:"パス", catBundle:"イベントセール",
+    perPull:"{p}/回", noTicket:"{t}なし", limitedTicket:"限定チケット", pullsEq:"＝{n}回分",
+    firstTag:"初回2倍", afterFirst:"2回目以降", usedBonus:"初回ボーナス使用済み", bonusUsed:"初回ボーナス使用済み",
+    daysLeft:"残り日数", alreadyBought:"購入済み", canBuy:"あと{n}回購入可", noneLeft:"購入上限に到達",
+    perSeason:"シーズンごと", perSale:"セールごと", saleUntil:"{d}まで販売",
+    monthlyNote:"購入時に{lumina}600、その後30日間毎日{dust}150。受け取り忘れた日の分は消えます。210日まで重ねて購入可。",
+    eliteNote:"有料トラック全50段階の合計。上位版（{royal}）はガチャ報酬が同じで、10段階分と衣装が付くだけなので、ガチャ単価では上回りません。",
+    eliteOther:"★5ディスク選択、育成素材", heartfeltOther:"プレゼント2個",
+    step3:"プラン", modePulls:"回数を指定", modeBudget:"予算を指定", modeCustom:"自分で選ぶ",
+    goalT:"旅人ガチャの回数", goalD:"ディスクガチャの回数", goalB:"予算（{cur}）",
+    totalSpend:"合計金額", trekkerPulls:"旅人ガチャ", discPulls:"ディスクガチャ",
+    fromTix:"{label}：{name}で{n}回", plusFlex:"＋{lumina}/{dust}で{n}回",
+    spare:"余った{lumina}/{dust}の回数", flexEither:"{lumina}/{dust}の回数（どちらでも可）", avg:"購入分の平均単価",
+    cantReach:"ショップの残りではその回数に届きません。",
+    thBuy:"購入", thQty:"数", thPulls:"回数", thCost:"金額", thPer:"1回あたり",
+    customHint:"上のカードの＋でプランを作れます。", nothing:"手持ちで足りるので購入不要です。",
+    leftover:"さらに{lumina}/{dust}が{n}余ります（1回分未満）。",
+    monthlyDays:"月間パスは全日分で計算：{dust}をすべて受け取るには{n}日ログインが必要です。",
+    clear:"クリア",
+    footSummary:"出典と注意事項", srcHead:"出典", assumeHead:"前提", leftHead:"対象外：ガチャ価値が不明",
+    thItem:"商品", thPrice:"価格", thWhy:"理由",
+    src:[
+      ["チャージパック、ボーナス、月間パス","https://stellasora.miraheze.org/wiki/Shop","有志Wikiのショップページ（2026-10-20更新）"],
+      ["イベントセールの内容と上限","https://stellasora.miraheze.org/wiki/Shop/history","Wikiのショップ履歴（2025年12月〜2026年9月で変化なし）"],
+      ["事業支援（バトルパス）の報酬","https://stellasora.miraheze.org/wiki/Startup_Grant","Wiki、全50段階の表（2026-05-03更新）"],
+      ["ガチャの価格、確率、天井","https://stellasora.miraheze.org/wiki/Recruit","Wikiの募集ページ（2026-02-03更新）"],
+      ["Ver.2.3のセール期間","https://stellasora.global/news/5401","公式お知らせ"],
+      ["価格","https://apps.apple.com/us/app/-/id6738407069","App Storeのアプリ内課金一覧"],
+    ],
+    assume:[
+      "{lumina}は{dust}と1:1（300で1回）として計算。グローバル版の公式な交換レートは見つかっていません。",
+      "{lumina}490のパックはUS$5.99（Wiki）。US$4.99とする販売サイトもあります。1,015のパックを1,050とするサイトもあります。",
+      "Ver.2.3のイベントセールは通常の8セットが通常価格で並ぶと仮定。お知らせに名前はありますが価格はありません。",
+      "デラックス選択ボックス、{silver}、{sprout}、育成素材は限定ガチャの回数に含めません。",
+      "価格は選んだ通貨の国のApp Store価格です。Yostar公式チャージセンターは少し安いとされ、Google PlayやSteamは異なる場合があります。",
+    ],
+    unpriced:[
+      ["新人ギフト：ウェルカムパック、旅人選択、{cerulean}セット、{gold}セット、{sprout}セット","US$0.99〜9.99、各1回","グローバル版の内容を載せた資料がありません（日本版の新人パックは限定チケット10枚）。"],
+      ["月間{cerulean}セット／{gold}セット","US$17.99、月1回","グローバル版の内容は未公開（日本版の月間パックはチケット10枚＋結晶1,200）。"],
+      ["Ver.2.3の新セット（Festive Night、Tyrant's Appearance、Record Crescendo、Emblems Bloom、Snowish Supernova）","未公開","今バージョンの新商品で、価格も内容もまだ出ていません。"],
+      ["旅人育成バンドル、週間旅人育成パック、ディスク調律バンドル","US$5.99〜11.99","育成素材のみでガチャ価値なし。"],
+    ],
+    disclaimer:"非公式のファンツールで、Yostarとは関係ありません。アイテムアイコンの権利はYostarに帰属し、ステラソラ有志Wikiから使用しています。入力内容はこのブラウザ内にのみ保存されます。",
+  },
+  ko:{
+    docTitle:"스텔라 소라 뽑기 단가 플래너 (글로벌)", title:"스텔라 소라 뽑기 단가 플래너", tag:"글로벌",
+    language:"언어", currency:"통화",
+    asof:"가격 확인일: {date}. 글로벌 서버 전용.",
+    step1:"어떤 배너를 뽑나요?", bannerTrekker:"한정 트레커", bannerDisc:"한정 디스크", bannerBoth:"둘 다",
+    noteTrekker:"{cerulean} 1장이 1회입니다. {gold}와 상시 티켓은 포함하지 않습니다. 천장은 160회(픽업 트레커 50/50)이며, 배너마다 한 번 120회에 픽업을 선택할 수 있습니다.",
+    noteDisc:"{gold} 300이 1회입니다. {cerulean}과 상시 티켓은 포함하지 않습니다. 픽업 디스크는 120회 안에 확정(75/25).",
+    noteBoth:"두 한정 배너를 함께 계획합니다. {cerulean}은 트레커 배너, {gold}는 디스크 배너에 쓰고, 부족한 쪽은 {lumina}/{dust}로 채웁니다.",
+    haveCur:"보유 {lumina} + {dust}", haveCer:"보유 {cerulean}", haveGold:"보유 {gold} (300 = 1회)",
+    step2:"상점",
+    shopNote:"카드의 배지는 1회당 가격입니다. 아직 살 수 있는 것 중 가장 싼 3분의 1이 초록, 가장 비싼 3분의 1이 빨강입니다. 1회 = {lumina}/{dust} 300(어느 배너든 가능), {cerulean} 1장(트레커 배너), {gold} 300(디스크 배너). 이미 쓴 첫 구매 보너스는 체크하고, 구매 제한이 있는 상품은 이미 산 개수를 입력하세요.",
+    catTopup:"충전 팩", catPass:"패스", catBundle:"이벤트 세일 번들",
+    perPull:"{p}/회", noTicket:"{t} 없음", limitedTicket:"한정 티켓", pullsEq:"= {n}회",
+    firstTag:"첫 구매 2배", afterFirst:"첫 구매 이후", usedBonus:"이 보너스를 이미 사용함", bonusUsed:"첫 구매 보너스 사용함",
+    daysLeft:"남은 일수", alreadyBought:"이미 구매", canBuy:"{n}개 더 구매 가능", noneLeft:"구매 한도 도달",
+    perSeason:"시즌당", perSale:"이벤트 세일당", saleUntil:"{d}까지 판매",
+    monthlyNote:"구매 즉시 {lumina} 600, 이후 30일간 매일 {dust} 150. 놓친 날은 사라집니다. 210일까지 중첩.",
+    eliteNote:"유료 트랙 50단계 전체 합계. 상위 버전({royal})은 뽑기 보상이 같고 10단계와 의상만 추가되므로, 뽑기 단가로는 엘리트보다 낫지 않습니다.",
+    eliteOther:"★5 디스크 선택, 육성 재료", heartfeltOther:"선물 2개",
+    step3:"플랜", modePulls:"뽑기 횟수 맞추기", modeBudget:"예산 쓰기", modeCustom:"직접 고르기",
+    goalT:"원하는 트레커 뽑기 횟수", goalD:"원하는 디스크 뽑기 횟수", goalB:"예산 ({cur})",
+    totalSpend:"총 지출", trekkerPulls:"트레커 뽑기", discPulls:"디스크 뽑기",
+    fromTix:"{label}: {name}로 {n}회", plusFlex:" + {lumina}/{dust}로 {n}회",
+    spare:"남는 {lumina}/{dust} 뽑기", flexEither:"{lumina}/{dust} 뽑기 (어느 배너든)", avg:"구매분 평균 단가",
+    cantReach:"상점에 남은 상품으로는 그만큼 뽑을 수 없습니다.",
+    thBuy:"구매", thQty:"수량", thPulls:"뽑기", thCost:"금액", thPer:"1회당",
+    customHint:"위 카드의 +로 플랜을 만드세요.", nothing:"보유분으로 충분해서 살 것이 없습니다.",
+    leftover:"추가로 {lumina}/{dust} {n}이 남습니다(1회 미만).",
+    monthlyDays:"월정액 패스는 모든 날을 계산합니다: {dust}를 다 받으려면 {n}일 출석이 필요합니다.",
+    clear:"지우기",
+    footSummary:"출처와 주의 사항", srcHead:"출처", assumeHead:"가정", leftHead:"제외: 뽑기 가치 불명",
+    thItem:"상품", thPrice:"가격", thWhy:"이유",
+    src:[
+      ["충전 팩, 보너스, 월정액 패스","https://stellasora.miraheze.org/wiki/Shop","커뮤니티 위키 상점 문서 (2026-10-20 수정)"],
+      ["이벤트 세일 번들 구성과 한도","https://stellasora.miraheze.org/wiki/Shop/history","위키 상점 기록 (2025년 12월~2026년 9월 동일)"],
+      ["스타트업 그랜트(배틀 패스) 보상","https://stellasora.miraheze.org/wiki/Startup_Grant","위키 50단계 표 (2026-05-03 수정)"],
+      ["뽑기 비용, 확률, 천장","https://stellasora.miraheze.org/wiki/Recruit","위키 모집 문서 (2026-02-03 수정)"],
+      ["2.3 버전 세일 기간","https://stellasora.global/news/5401","공식 공지"],
+      ["가격","https://apps.apple.com/us/app/-/id6738407069","App Store 인앱 구매 목록"],
+    ],
+    assume:[
+      "{lumina}는 {dust}와 1:1(300에 1회)로 계산합니다. 글로벌 서버의 공식 교환 비율은 찾지 못했습니다.",
+      "{lumina} 490 팩은 US$5.99(위키)입니다. US$4.99로 표기한 판매처도 있습니다. 1,015 팩을 1,050으로 표기한 곳도 있습니다.",
+      "2.3 이벤트 세일에는 기본 번들 8종이 평소 가격으로 나온다고 가정합니다. 공지에 이름은 있지만 가격은 없습니다.",
+      "디럭스 선택 상자, {silver}, {sprout}, 육성 재료는 한정 배너 뽑기로 계산하지 않습니다.",
+      "가격은 선택한 통화 국가의 App Store 가격입니다. Yostar 충전 센터가 조금 싸다고 하며, Google Play와 Steam은 다를 수 있습니다.",
+    ],
+    unpriced:[
+      ["신규 선물: 웰컴 팩, 트레커 선택, {cerulean} 세트, {gold} 세트, {sprout} 세트","US$0.99~9.99, 각 1회","글로벌 구성을 밝힌 자료가 없습니다(일본 서버 신규 팩은 한정 티켓 10장)."],
+      ["월간 {cerulean} 세트 / {gold} 세트","US$17.99, 월 1회","글로벌 구성 미공개(일본 서버 월간 팩은 티켓 10장 + 결정 1,200)."],
+      ["2.3 버전 신규 번들(Festive Night, Tyrant's Appearance, Record Crescendo, Emblems Bloom, Snowish Supernova)","미공개","이번 버전 신상품으로 가격과 구성이 아직 나오지 않았습니다."],
+      ["트레커 육성 번들, 주간 트레커 육성 팩, 디스크 튜닝 번들","US$5.99~11.99","육성 재료만 있고 뽑기 가치는 없습니다."],
+    ],
+    disclaimer:"비공식 팬 도구이며 Yostar와 관계가 없습니다. 아이템 아이콘의 권리는 Yostar에 있으며 스텔라 소라 커뮤니티 위키에서 가져왔습니다. 입력한 내용은 이 브라우저에만 저장됩니다.",
+  },
+  "zh-TW":{
+    docTitle:"Stella Sora 抽卡單價計算器（國際服）", title:"Stella Sora 抽卡單價計算器", tag:"國際服",
+    language:"語言", currency:"貨幣",
+    asof:"價格確認日期：{date}。僅限國際服。",
+    step1:"要抽哪個卡池？", bannerTrekker:"限定旅人", bannerDisc:"限定唱片", bannerBoth:"兩者",
+    noteTrekker:"{cerulean}一張抽一次；{gold}與常駐券不計入。保底為160抽（UP旅人50/50），每期卡池可在120抽時自選一次UP角色。",
+    noteDisc:"{gold}300抽一次；{cerulean}與常駐券不計入。UP唱片120抽內必得（75/25）。",
+    noteBoth:"同時規劃兩個限定卡池：{cerulean}用在旅人池，{gold}用在唱片池，不足的一方由{lumina}/{dust}補上。",
+    haveCur:"持有的{lumina}＋{dust}", haveCer:"持有的{cerulean}", haveGold:"持有的{gold}（300＝1抽）",
+    step2:"商店",
+    shopNote:"卡片上的標籤是每抽價格：在還能購買的項目中，最便宜的三分之一為綠色，最貴的三分之一為紅色。1抽＝{lumina}/{dust}300（兩個卡池皆可）、{cerulean}1張（旅人池）或{gold}300（唱片池）。已用過的首儲加贈請打勾，有限購的項目請填已購數量。",
+    catTopup:"儲值包", catPass:"通行證", catBundle:"活動特賣禮包",
+    perPull:"{p}/抽", noTicket:"無{t}", limitedTicket:"限定券", pullsEq:"＝{n}抽",
+    firstTag:"首儲雙倍", afterFirst:"首儲之後", usedBonus:"已用過此加贈", bonusUsed:"首儲加贈已使用",
+    daysLeft:"剩餘天數", alreadyBought:"已購買", canBuy:"還能買{n}次", noneLeft:"已達限購",
+    perSeason:"每季", perSale:"每次特賣", saleUntil:"販售至{d}",
+    monthlyNote:"購買時得{lumina}600，之後30天每天{dust}150。漏領的天數會消失。最多疊加至210天。",
+    eliteNote:"付費路線全50級合計。高級版（{royal}）抽卡獎勵相同，只多10級與服裝，因此以抽卡單價而言不會更划算。",
+    eliteOther:"★5唱片自選、養成素材", heartfeltOther:"禮物2個",
+    step3:"你的方案", modePulls:"達到抽數", modeBudget:"用完預算", modeCustom:"自己挑",
+    goalT:"想要的旅人抽數", goalD:"想要的唱片抽數", goalB:"預算（{cur}）",
+    totalSpend:"總花費", trekkerPulls:"旅人抽數", discPulls:"唱片抽數",
+    fromTix:"{label}：{name}{n}抽", plusFlex:"＋{lumina}/{dust}{n}抽",
+    spare:"多出的{lumina}/{dust}抽數", flexEither:"{lumina}/{dust}抽數（兩池皆可）", avg:"購買部分平均每抽",
+    cantReach:"商店剩下的商品不夠達到這個抽數。",
+    thBuy:"購買", thQty:"數量", thPulls:"抽數", thCost:"金額", thPer:"每抽",
+    customHint:"用上方卡片的＋建立方案。", nothing:"現有的已足夠，不需購買。",
+    leftover:"另外剩下{lumina}/{dust}{n}（不足一抽）。",
+    monthlyDays:"月卡以全部天數計算：要領完{dust}需登入{n}天。",
+    clear:"清除",
+    footSummary:"資料來源與注意事項", srcHead:"資料來源", assumeHead:"假設", leftHead:"未計入：抽卡價值不明",
+    thItem:"項目", thPrice:"價格", thWhy:"原因",
+    src:[
+      ["儲值包、加贈、月卡","https://stellasora.miraheze.org/wiki/Shop","社群維基商店頁（2026-10-20編輯）"],
+      ["活動特賣禮包內容與限購","https://stellasora.miraheze.org/wiki/Shop/history","維基商店歷史（2025年12月至2026年9月未變）"],
+      ["創業補助（戰鬥通行證）獎勵","https://stellasora.miraheze.org/wiki/Startup_Grant","維基50級表（2026-05-03編輯）"],
+      ["抽卡價格、機率、保底","https://stellasora.miraheze.org/wiki/Recruit","維基招募頁（2026-02-03編輯）"],
+      ["2.3版本特賣期間","https://stellasora.global/news/5401","官方公告"],
+      ["價格","https://apps.apple.com/us/app/-/id6738407069","App Store內購清單"],
+    ],
+    assume:[
+      "{lumina}以1:1換算為{dust}（300一抽）。未找到國際服官方的兌換比例。",
+      "{lumina}490的儲值包為US$5.99（維基）；有一家代儲網站標US$4.99，也有網站把1,015的包標為1,050。",
+      "假設2.3活動特賣照常上架8種基本禮包、價格不變；公告列出名稱但沒有價格。",
+      "豪華自選箱、{silver}、{sprout}與養成素材不計入限定池抽數。",
+      "價格為所選貨幣地區的App Store價格。Yostar官方儲值中心據說稍便宜，Google Play與Steam可能不同。",
+    ],
+    unpriced:[
+      ["新手禮包：歡迎禮包、旅人自選、{cerulean}組、{gold}組、{sprout}組","US$0.99–9.99，各限1次","沒有資料列出國際服內容（日服新手包為限定券10張）。"],
+      ["每月{cerulean}組／{gold}組","US$17.99，每月1次","國際服內容未公開（日服月包為券10張＋結晶1,200）。"],
+      ["2.3版本新禮包（Festive Night、Tyrant's Appearance、Record Crescendo、Emblems Bloom、Snowish Supernova）","未公開","本版本新品，價格與內容尚未公布。"],
+      ["旅人養成禮包、每週旅人養成包、唱片調校禮包","US$5.99–11.99","只有養成素材，沒有抽卡價值。"],
+    ],
+    disclaimer:"非官方粉絲工具，與Yostar無關。道具圖示版權屬於Yostar，取自Stella Sora社群維基。你輸入的資料只會存在這個瀏覽器。",
+  },
+  "zh-CN":{
+    docTitle:"Stella Sora 抽卡单价计算器（国际服）", title:"Stella Sora 抽卡单价计算器", tag:"国际服",
+    language:"语言", currency:"货币",
+    asof:"价格核对日期：{date}。仅限国际服。",
+    step1:"要抽哪个卡池？", bannerTrekker:"限定旅人", bannerDisc:"限定唱片", bannerBoth:"两者",
+    noteTrekker:"{cerulean}一张抽一次；{gold}和常驻券不计入。保底为160抽（UP旅人50/50），每期卡池可在120抽时自选一次UP角色。",
+    noteDisc:"{gold}300抽一次；{cerulean}和常驻券不计入。UP唱片120抽内必得（75/25）。",
+    noteBoth:"同时规划两个限定卡池：{cerulean}用在旅人池，{gold}用在唱片池，不足的一方由{lumina}/{dust}补上。",
+    haveCur:"持有的{lumina}＋{dust}", haveCer:"持有的{cerulean}", haveGold:"持有的{gold}（300＝1抽）",
+    step2:"商店",
+    shopNote:"卡片上的标签是每抽价格：在还能购买的项目中，最便宜的三分之一为绿色，最贵的三分之一为红色。1抽＝{lumina}/{dust}300（两个卡池都可用）、{cerulean}1张（旅人池）或{gold}300（唱片池）。已用过的首充赠送请打勾，有限购的项目请填已购数量。",
+    catTopup:"充值包", catPass:"通行证", catBundle:"活动特卖礼包",
+    perPull:"{p}/抽", noTicket:"无{t}", limitedTicket:"限定券", pullsEq:"＝{n}抽",
+    firstTag:"首充双倍", afterFirst:"首充之后", usedBonus:"已用过此赠送", bonusUsed:"首充赠送已使用",
+    daysLeft:"剩余天数", alreadyBought:"已购买", canBuy:"还能买{n}次", noneLeft:"已达限购",
+    perSeason:"每赛季", perSale:"每次特卖", saleUntil:"售卖至{d}",
+    monthlyNote:"购买时得{lumina}600，之后30天每天{dust}150。漏领的天数会作废。最多叠加至210天。",
+    eliteNote:"付费路线全50级合计。高级版（{royal}）抽卡奖励相同，只多10级和服装，所以按抽卡单价不会更划算。",
+    eliteOther:"★5唱片自选、养成材料", heartfeltOther:"礼物2个",
+    step3:"你的方案", modePulls:"达到抽数", modeBudget:"花完预算", modeCustom:"自己选",
+    goalT:"想要的旅人抽数", goalD:"想要的唱片抽数", goalB:"预算（{cur}）",
+    totalSpend:"总花费", trekkerPulls:"旅人抽数", discPulls:"唱片抽数",
+    fromTix:"{label}：{name}{n}抽", plusFlex:"＋{lumina}/{dust}{n}抽",
+    spare:"多出的{lumina}/{dust}抽数", flexEither:"{lumina}/{dust}抽数（两池都可用）", avg:"购买部分平均每抽",
+    cantReach:"商店剩下的商品不够达到这个抽数。",
+    thBuy:"购买", thQty:"数量", thPulls:"抽数", thCost:"金额", thPer:"每抽",
+    customHint:"用上方卡片的＋制定方案。", nothing:"现有的已经够了，不需要购买。",
+    leftover:"另外剩下{lumina}/{dust}{n}（不足一抽）。",
+    monthlyDays:"月卡按全部天数计算：要领完{dust}需登录{n}天。",
+    clear:"清空",
+    footSummary:"数据来源与注意事项", srcHead:"数据来源", assumeHead:"假设", leftHead:"未计入：抽卡价值不明",
+    thItem:"项目", thPrice:"价格", thWhy:"原因",
+    src:[
+      ["充值包、赠送、月卡","https://stellasora.miraheze.org/wiki/Shop","社区维基商店页（2026-10-20编辑）"],
+      ["活动特卖礼包内容与限购","https://stellasora.miraheze.org/wiki/Shop/history","维基商店历史（2025年12月至2026年9月未变）"],
+      ["创业补助（战斗通行证）奖励","https://stellasora.miraheze.org/wiki/Startup_Grant","维基50级表（2026-05-03编辑）"],
+      ["抽卡价格、概率、保底","https://stellasora.miraheze.org/wiki/Recruit","维基招募页（2026-02-03编辑）"],
+      ["2.3版本特卖时间","https://stellasora.global/news/5401","官方公告"],
+      ["价格","https://apps.apple.com/us/app/-/id6738407069","App Store内购列表"],
+    ],
+    assume:[
+      "{lumina}按1:1换算为{dust}（300一抽）。没有找到国际服官方的兑换比例。",
+      "{lumina}490的充值包为US$5.99（维基）；有一家代充网站标US$4.99，也有网站把1,015的包标为1,050。",
+      "假设2.3活动特卖照常上架8种基础礼包、价格不变；公告列出了名称但没有价格。",
+      "豪华自选箱、{silver}、{sprout}和养成材料不计入限定池抽数。",
+      "价格为所选货币地区的App Store价格。Yostar官方充值中心据说略便宜，Google Play和Steam可能不同。",
+    ],
+    unpriced:[
+      ["新手礼包：欢迎礼包、旅人自选、{cerulean}组、{gold}组、{sprout}组","US$0.99–9.99，各限1次","没有资料列出国际服内容（日服新手包为限定券10张）。"],
+      ["每月{cerulean}组／{gold}组","US$17.99，每月1次","国际服内容未公开（日服月包为券10张＋结晶1,200）。"],
+      ["2.3版本新礼包（Festive Night、Tyrant's Appearance、Record Crescendo、Emblems Bloom、Snowish Supernova）","未公开","本版本新品，价格和内容尚未公布。"],
+      ["旅人养成礼包、每周旅人养成包、唱片调校礼包","US$5.99–11.99","只有养成材料，没有抽卡价值。"],
+    ],
+    disclaimer:"非官方粉丝工具，与Yostar无关。道具图标版权归Yostar所有，取自Stella Sora社区维基。你输入的数据只保存在这个浏览器里。",
+  },
+};
 
 const STORE_KEY = "stella-sora-pull-planner-v2";
-const MAX_BUDGET = 2000;
-const state = {banner:"trekker", mode:"pulls", goal:{trekker:160, disc:120, budget:100}, have:{cur:0, cer:0, gold:0}, firstUsed:{}, bought:{}, monthlyLeft:0, custom:{}};
+const state = {lang:null, currency:null, banner:"trekker", mode:"pulls", goal:{trekker:160, disc:120, budget:{}}, have:{cur:0, cer:0, gold:0}, firstUsed:{}, bought:{}, monthlyLeft:0, custom:{}};
 
 const $ = id => document.getElementById(id);
-const usd = c => "$" + (c/100).toFixed(2);
-const fmt = n => Math.round(n).toLocaleString("en");
 const num = el => Math.max(0, Math.floor(Number(el.value) || 0));
+const fmt = n => Math.round(n).toLocaleString(state.lang);
+const t = (key, vars = {}) => String(T[state.lang]?.[key] ?? T.en[key]).replace(/\{(\w+)\}/g, (_, k) => vars[k] ?? nm(k));
+const tList = key => T[state.lang]?.[key] ?? T.en[key];
+const nm = key => NAMES[state.lang]?.[key] ?? NAMES.en[key];
+const cur = () => CURRENCIES[state.currency];
+const priceOf = usd => cur().prices[usd];
+const money = minor => {
+  const digits = cur().whole ? 0 : 2;
+  return cur().symbol + (minor / 100).toLocaleString(state.lang, {minimumFractionDigits:digits, maximumFractionDigits:digits});
+};
+
+function detectLang(){
+  const langs = navigator.languages?.length ? navigator.languages : [navigator.language || "en"];
+  for (const l of langs) {
+    const low = l.toLowerCase();
+    if (low.startsWith("ja")) return "ja";
+    if (low.startsWith("ko")) return "ko";
+    if (/^zh-(tw|hk|mo|hant)/.test(low)) return "zh-TW";
+    if (low.startsWith("zh")) return "zh-CN";
+    if (low.startsWith("en")) return "en";
+  }
+  return "en";
+}
+function detectCurrency(){
+  try {
+    const zone = Intl.DateTimeFormat().resolvedOptions().timeZone || "";
+    const hit = ZONE_CURRENCY.find(([re, c]) => re.test(zone) && CURRENCIES[c]);
+    return hit ? hit[1] : "USD";
+  } catch { return "USD"; }
+}
 
 function load(){
   try { Object.assign(state, JSON.parse(localStorage.getItem(STORE_KEY) || "{}")); } catch {}
+  if (!LANGS[state.lang]) state.lang = detectLang();
+  if (!CURRENCIES[state.currency]) state.currency = detectCurrency();
+  if (typeof state.goal.budget !== "object") state.goal.budget = {};
 }
 function save(){ localStorage.setItem(STORE_KEY, JSON.stringify(state)); }
 
+const budget = () => state.goal.budget[state.currency] ?? defaultBudget();
+const defaultBudget = () => priceOf("99.99");
+
 const wantT = () => state.banner !== "disc";
 const wantD = () => state.banner !== "trekker";
-const ticketLabel = () => ({trekker:"Cerulean Ticket", disc:"Gold Disc", both:"limited ticket"})[state.banner];
 
 function vectorOf(contents){
   return {
@@ -204,26 +541,26 @@ function monthlyMaxBuys(){
   return left > MONTHLY_REBUY_MAX_LEFT ? 0 : Math.floor((MONTHLY_REBUY_MAX_LEFT - left) / MONTHLY_DAYS) + 1;
 }
 
-function offers(){
-  const list = [];
-  for (const t of TOPUPS) {
-    const label = `${fmt(t.base)} Lumina`;
-    if (!state.firstUsed[t.id]) list.push({id:t.id+"f", group:"topup", src:t.id, name:label, tag:"first-time ×2", price:t.price, contents:{lumina:t.base+t.first}, max:1, icons:["lumina"]});
-    list.push({id:t.id+"r", group:"topup", src:t.id, name:label, tag:state.firstUsed[t.id] ? "" : "after first", price:t.price, contents:{lumina:t.base+t.repeat}, max:Infinity, icons:["lumina"]});
-  }
-  for (const p of PASSES) {
-    if (p.id === "monthly") { list.push(monthlyOffer(p)); continue; }
-    list.push({...p, group:"pass", max:Math.max(0, (p.limit ?? Infinity) - (state.bought[p.id] || 0)), icons:p.icons || ["lumina"]});
-  }
-  for (const b of BUNDLES) {
-    if (b.ended && new Date(AS_OF) > new Date(b.ended)) continue;
-    list.push({...b, group:"bundle", max:Math.max(0, (b.limit ?? Infinity) - (state.bought[b.id] || 0))});
-  }
-  return list.map(o => ({...o, ...vectorOf(o.contents)}));
+function itemName(o){
+  return o.group === "topup" ? `${fmt(o.base)} ${nm("lumina")}` : nm(o.id);
 }
 
-function monthlyOffer(p){
-  return {...p, group:"pass", max:monthlyMaxBuys(), icons:["monthly"], contents:{lumina:p.contents.lumina, dust:MONTHLY_DAILY_DUST * MONTHLY_DAYS}};
+function offers(){
+  const list = [];
+  for (const tp of TOPUPS) {
+    const common = {group:"topup", src:tp.id, base:tp.base, price:priceOf(tp.usd), icons:["lumina"]};
+    if (!state.firstUsed[tp.id]) list.push({...common, id:tp.id+"f", tag:"firstTag", contents:{lumina:tp.base+tp.first}, max:1});
+    list.push({...common, id:tp.id+"r", tag:state.firstUsed[tp.id] ? "" : "afterFirst", contents:{lumina:tp.base+tp.repeat}, max:Infinity});
+  }
+  for (const p of PASSES) {
+    const max = p.id === "monthly" ? monthlyMaxBuys() : Math.max(0, p.limit - (state.bought[p.id] || 0));
+    list.push({...p, group:"pass", price:priceOf(p.usd), max});
+  }
+  for (const b of BUNDLES) {
+    if (new Date() > b.ends) continue;
+    list.push({...b, group:"bundle", price:priceOf(b.usd), max:Math.max(0, b.limit - (state.bought[b.id] || 0))});
+  }
+  return list.map(o => ({...o, ...vectorOf(o.contents)}));
 }
 
 const perPull = o => usablePulls(o) > 0 ? o.price / usablePulls(o) : Infinity;
@@ -259,17 +596,27 @@ function minCostForUnits(items, N){
   return {cost:s => dp[s], qty:s => backtrack(ps, take, s, (p, s) => Math.max(0, s - p.u))};
 }
 
-function maxUnitsForCents(items, B){
+const gcd = (a, b) => b ? gcd(b, a % b) : a;
+
+function priceStep(items, B){
+  const g = items.reduce((acc, it) => gcd(acc, it.price), 0) || 1;
+  return Math.max(g, Math.ceil(B / BUDGET_DP_MAX_STEPS));
+}
+
+function maxUnitsForBudget(items, B, step){
+  const W = Math.floor(B / step);
+  const w = p => Math.ceil(p.price / step);
   const ps = pieces(items, it => Math.floor(B / it.price));
-  const dp = new Float64Array(B + 1);
-  const take = ps.map(() => new Uint8Array(B + 1));
+  const dp = new Float64Array(W + 1);
+  const take = ps.map(() => new Uint8Array(W + 1));
   ps.forEach((p, i) => {
-    for (let b = B; b >= p.price; b--) {
-      const cand = dp[b - p.price] + p.u;
+    const pw = w(p);
+    for (let b = W; b >= pw; b--) {
+      const cand = dp[b - pw] + p.u;
       if (cand > dp[b]) { dp[b] = cand; take[i][b] = 1; }
     }
   });
-  return {units:b => dp[b], qty:b => backtrack(ps, take, b, (p, b) => b - p.price)};
+  return {units:cents => dp[Math.floor(cents / step)], qty:cents => backtrack(ps, take, Math.floor(cents / step), (p, b) => b - w(p))};
 }
 
 function splitItems(items){
@@ -294,14 +641,14 @@ function* combos(ticketItems, i = 0, acc = {qty:{}, price:0, u:0, c:0, g:0}){
 const haveVec = () => ({u:state.have.cur / UNIT, c:state.have.cer, g:state.have.gold / GOLD_PER_PULL});
 
 function routeForPulls(items){
-  const T = wantT() ? state.goal.trekker : 0, D = wantD() ? state.goal.disc : 0;
+  const T_ = wantT() ? state.goal.trekker : 0, D = wantD() ? state.goal.disc : 0;
   const h = haveVec();
   const {ticketItems, flexItems} = splitItems(items);
-  const N = Math.ceil((T + D) * PULL_UNITS);
+  const N = Math.ceil((T_ + D) * PULL_UNITS);
   const flex = minCostForUnits(flexItems, N);
   let best = null;
   for (const cb of combos(ticketItems)) {
-    const short = Math.max(0, T - h.c - cb.c) + Math.max(0, D - h.g - cb.g);
+    const short = Math.max(0, T_ - h.c - cb.c) + Math.max(0, D - h.g - cb.g);
     const need = Math.max(0, Math.ceil(short * PULL_UNITS - h.u - cb.u));
     const cost = cb.price + flex.cost(Math.min(need, N));
     if (need <= N && cost < (best?.cost ?? Infinity)) best = {cost, cb, need};
@@ -310,9 +657,11 @@ function routeForPulls(items){
 }
 
 function routeForBudget(items){
-  const B = Math.round(Math.min(MAX_BUDGET, state.goal.budget) * 100);
+  const B = Math.round(budget());
   const {ticketItems, flexItems} = splitItems(items);
-  const flex = maxUnitsForCents(flexItems.filter(it => it.price <= B), B);
+  const affordable = flexItems.filter(it => it.price <= B);
+  const step = priceStep(items, B);
+  const flex = maxUnitsForBudget(affordable, B, step);
   let best = null;
   for (const cb of combos(ticketItems)) {
     if (cb.price > B) continue;
@@ -329,50 +678,62 @@ function effScale(items){
   return pp => pp <= good ? "var(--good)" : pp <= mid ? "var(--mid)" : "var(--bad)";
 }
 
-function iconsHtml(icons){ return icons.map(k => `<img src="${ICON[k]}" alt="">`).join(""); }
+const iconsHtml = icons => icons.map(k => `<img src="${ICON[k]}" alt="">`).join("");
 
 function contentsText(c){
   const parts = [];
-  if (c.lumina) parts.push(`${fmt(c.lumina)} Lumina`);
-  if (c.dust) parts.push(`${fmt(c.dust)} Dust`);
-  if (c.cerulean) parts.push(`${c.cerulean} Cerulean`);
-  if (c.gold) parts.push(`${fmt(c.gold)} Gold Disc`);
-  if (c.sprout) parts.push(`${c.sprout} Sprout`);
-  if (c.silver) parts.push(`${fmt(c.silver)} Silver Disc`);
-  if (c.other) parts.push(c.other);
+  if (c.lumina) parts.push(`${fmt(c.lumina)} ${nm("lumina")}`);
+  if (c.dust) parts.push(`${fmt(c.dust)} ${nm("dust")}`);
+  for (const k of ["cerulean","gold","sprout","silver","choiceBox"]) if (c[k]) parts.push(`${nm(k)} ×${fmt(c[k])}`);
+  if (c.other) parts.push(t(c.other));
   return parts.join(" · ");
 }
 
+const ticketLabel = () => ({trekker:nm("cerulean"), disc:nm("gold"), both:t("limitedTicket")})[state.banner];
+const saleEndText = d => d.toLocaleString(state.lang, {month:"short", day:"numeric", hour:"2-digit", minute:"2-digit"});
+const smallInput = (attrs, value, width) => `<input type="number" ${attrs} min="0" value="${value}" style="width:${width}px;padding:3px 6px">`;
+
 let ROUTE = {};
+
+function cardExtras(o){
+  const extra = [];
+  if (o.group === "topup" && o.tag === "firstTag") extra.push(`<label class="opt"><input type="checkbox" data-first="${o.src}"> ${t("usedBonus")}</label>`);
+  if (o.group === "topup" && state.firstUsed[o.src]) extra.push(`<label class="opt"><input type="checkbox" data-first="${o.src}" checked> ${t("bonusUsed")}</label>`);
+  if (o.id === "monthly") extra.push(`<label class="opt">${t("daysLeft")} ${smallInput(`data-monthly max="${MONTHLY_MAX_DAYS}"`, state.monthlyLeft, 70)}</label>`);
+  if (o.limit != null) extra.push(`<label class="opt">${t("alreadyBought")} ${smallInput(`data-bought="${o.id}" max="${o.limit}"`, state.bought[o.id] || 0, 60)}</label>`);
+  return extra.join("");
+}
+
+function cardNote(o){
+  if (o.id === "monthly") return t("monthlyNote");
+  if (o.id === "elite") return t("eliteNote", {royal:money(priceOf("14.99"))});
+  return "";
+}
 
 function renderShop(items){
   const effColor = effScale(items);
-  const groups = [["topup","Top-up packs"],["pass","Passes"],["bundle","Bundles"]];
+  const groups = [["topup","catTopup"],["pass","catPass"],["bundle","catBundle"]];
   const custom = state.mode === "custom";
   $("shop").innerHTML = groups.map(([g, title]) => {
     const list = items.filter(o => o.group === g);
     if (!list.length) return "";
-    return `<h3>${title}</h3><div class="cards">${list.map(o => {
+    return `<h3>${t(title)}</h3><div class="cards">${list.map(o => {
       const pp = perPull(o);
       const q = custom ? (state.custom[o.id] || 0) : (ROUTE[o.id] || 0);
       const capped = o.max !== Infinity;
-      const extra = [];
-      if (o.group === "topup" && o.tag === "first-time ×2") extra.push(`<label class="opt"><input type="checkbox" data-first="${o.src}"> I've used this bonus</label>`);
-      if (o.group === "topup" && state.firstUsed[o.src]) extra.push(`<label class="opt"><input type="checkbox" data-first="${o.src}" checked> First-time bonus used</label>`);
-      if (o.id === "monthly") extra.push(`<label class="opt">Days left on it <input type="number" data-monthly min="0" max="${MONTHLY_MAX_DAYS}" value="${state.monthlyLeft}" style="width:70px;padding:3px 6px"></label>`);
-      if (o.group !== "topup" && o.id !== "monthly" && o.limit != null) extra.push(`<label class="opt">Already bought <input type="number" data-bought="${o.id}" min="0" max="${o.limit}" value="${state.bought[o.id] || 0}" style="width:60px;padding:3px 6px"></label>`);
+      const note = cardNote(o);
       const stepper = custom && o.max > 0 ? `<div class="stepper"><button type="button" data-dec="${o.id}">−</button><span>${q}</span><button type="button" data-inc="${o.id}">+</button></div>` : "";
       return `<div class="card${q ? " pick" : ""}${o.max <= 0 || !isFinite(pp) ? " off" : ""}">
-        ${isFinite(pp) ? `<span class="eff" style="background:${effColor(pp)}">${usd(pp)}/pull</span>` : `<span class="eff" style="background:var(--dim)">no ${ticketLabel()}</span>`}
+        ${isFinite(pp) ? `<span class="eff" style="background:${effColor(pp)}">${t("perPull", {p:money(pp)})}</span>` : `<span class="eff" style="background:var(--dim)">${t("noTicket", {t:ticketLabel()})}</span>`}
         <div class="icons">${iconsHtml(o.icons)}</div>
-        <div class="name">${o.name}${o.tag ? `<span class="pill">${o.tag}</span>` : ""}</div>
+        <div class="name">${itemName(o)}${o.tag ? `<span class="pill">${t(o.tag)}</span>` : ""}</div>
         <div class="val">${contentsText(o.contents)}</div>
-        <div class="val">= ${usablePulls(o).toFixed(1)} pulls</div>
-        ${o.note ? `<div class="limit">${o.note}</div>` : ""}
-        ${capped ? `<div class="limit">${o.max <= 0 ? "None left to buy" : `Can buy ${o.max} more`}${o.period ? ` (${o.period})` : ""}</div>` : ""}
-        ${o.ends ? `<div class="limit">On sale until ${o.ends}</div>` : ""}
-        ${extra.join("")}
-        <div class="price">${usd(o.price)}</div>
+        <div class="val">${t("pullsEq", {n:usablePulls(o).toFixed(1)})}</div>
+        ${note ? `<div class="limit">${note}</div>` : ""}
+        ${capped ? `<div class="limit">${o.max <= 0 ? t("noneLeft") : t("canBuy", {n:o.max})}${o.period ? ` (${t(o.period)})` : ""}</div>` : ""}
+        ${o.ends ? `<div class="limit">${t("saleUntil", {d:saleEndText(o.ends)})}</div>` : ""}
+        ${cardExtras(o)}
+        <div class="price">${money(o.price)}</div>
         ${stepper}
         ${!custom && q ? `<span class="qty">×${q}</span>` : ""}
       </div>`;
@@ -382,17 +743,17 @@ function renderShop(items){
 
 function totalsOf(rows){
   const h = haveVec();
-  const sum = k => rows.reduce((t, r) => t + r.o[k] * r.q, 0);
+  const sum = k => rows.reduce((acc, r) => acc + r.o[k] * r.q, 0);
   return {
-    cost: rows.reduce((t, r) => t + r.o.price * r.q, 0),
-    bought: rows.reduce((t, r) => t + usablePulls(r.o) * r.q, 0),
+    cost: rows.reduce((acc, r) => acc + r.o.price * r.q, 0),
+    bought: rows.reduce((acc, r) => acc + usablePulls(r.o) * r.q, 0),
     c: h.c + sum("c"), g: h.g + sum("g"), u: h.u + sum("u"),
   };
 }
 
-function allocation(t){
-  const flexPulls = Math.floor(t.u / PULL_UNITS + 1e-9);
-  const tix = {trekker: wantT() ? Math.floor(t.c) : 0, disc: wantD() ? Math.floor(t.g + 1e-9) : 0};
+function allocation(tot){
+  const flexPulls = Math.floor(tot.u / PULL_UNITS + 1e-9);
+  const tix = {trekker: wantT() ? Math.floor(tot.c) : 0, disc: wantD() ? Math.floor(tot.g + 1e-9) : 0};
   if (state.mode !== "pulls") return {tix, flexPulls, toT:0, toD:0};
   const toT = wantT() ? Math.min(flexPulls, Math.max(0, state.goal.trekker - tix.trekker)) : 0;
   const toD = wantD() ? Math.min(flexPulls - toT, Math.max(0, state.goal.disc - tix.disc)) : 0;
@@ -404,25 +765,26 @@ function renderResult(items){
   const qty = state.mode === "custom" ? state.custom : ROUTE;
   const rows = Object.entries(qty || {}).filter(([id, q]) => q > 0 && byId[id]).map(([id, q]) => ({o:byId[id], q}))
     .sort((a, b) => perPull(a.o) - perPull(b.o));
-  const t = totalsOf(rows);
-  const a = allocation(t);
+  const tot = totalsOf(rows);
+  const a = allocation(tot);
   const spare = a.flexPulls - a.toT - a.toD;
-  const tiles = [`<div class="tot"><b>${usd(t.cost)}</b><span>total spend</span></div>`];
-  const bannerTile = (label, tix, tixName, flex) => `<div class="tot"><b>${fmt(tix + flex)}</b><span>${label}: ${fmt(tix)} from ${tixName}${flex ? ` + ${fmt(flex)} from Lumina/Dust` : ""}</span></div>`;
-  if (wantT()) tiles.push(bannerTile("Trekker pulls", a.tix.trekker, "Cerulean", a.toT));
-  if (wantD()) tiles.push(bannerTile("Disc pulls", a.tix.disc, "Gold Disc", a.toD));
-  if (spare > 0 || state.mode !== "pulls") tiles.push(`<div class="tot"><b>${fmt(spare)}</b><span>${state.mode === "pulls" ? "spare pulls of Lumina/Dust" : "Lumina/Dust pulls, either banner"}</span></div>`);
-  tiles.push(`<div class="tot"><b>${t.bought ? usd(t.cost / t.bought) : "—"}</b><span>average per bought pull</span></div>`);
-  const head = state.mode === "pulls" && ROUTE === null ? `<p class="warn">Can't reach that many pulls with what's left in the shop.</p>` : "";
-  const table = rows.length ? `<table><tr><th>Buy</th><th class="n">Qty</th><th class="n">Pulls</th><th class="n">Cost</th><th class="n">$/pull</th></tr>${rows.map(r =>
-    `<tr><td>${r.o.name}${r.o.tag ? `<span class="pill">${r.o.tag}</span>` : ""}</td><td class="n">${r.q}</td><td class="n">${(usablePulls(r.o)*r.q).toFixed(1)}</td><td class="n">${usd(r.o.price*r.q)}</td><td class="n">${usd(perPull(r.o))}</td></tr>`).join("")}</table>`
-    : `<p class="note">${state.mode === "custom" ? "Use + on the cards above to build a plan." : "Nothing to buy: what you have already covers it."}</p>`;
-  const leftover = Math.round((t.u - a.flexPulls * PULL_UNITS) * UNIT);
+  const tile = (big, small) => `<div class="tot"><b>${big}</b><span>${small}</span></div>`;
+  const bannerTile = (label, tix, tixName, flex) => tile(fmt(tix + flex), t("fromTix", {label, n:fmt(tix), name:tixName}) + (flex ? t("plusFlex", {n:fmt(flex)}) : ""));
+  const tiles = [tile(money(tot.cost), t("totalSpend"))];
+  if (wantT()) tiles.push(bannerTile(t("trekkerPulls"), a.tix.trekker, nm("cerulean"), a.toT));
+  if (wantD()) tiles.push(bannerTile(t("discPulls"), a.tix.disc, nm("gold"), a.toD));
+  if (spare > 0 || state.mode !== "pulls") tiles.push(tile(fmt(spare), t(state.mode === "pulls" ? "spare" : "flexEither")));
+  tiles.push(tile(tot.bought ? money(tot.cost / tot.bought) : "—", t("avg")));
+  const head = state.mode === "pulls" && ROUTE === null ? `<p class="warn">${t("cantReach")}</p>` : "";
+  const table = rows.length ? `<table><tr><th>${t("thBuy")}</th><th class="n">${t("thQty")}</th><th class="n">${t("thPulls")}</th><th class="n">${t("thCost")}</th><th class="n">${t("thPer")}</th></tr>${rows.map(r =>
+    `<tr><td>${itemName(r.o)}${r.o.tag ? `<span class="pill">${t(r.o.tag)}</span>` : ""}</td><td class="n">${r.q}</td><td class="n">${(usablePulls(r.o)*r.q).toFixed(1)}</td><td class="n">${money(r.o.price*r.q)}</td><td class="n">${money(perPull(r.o))}</td></tr>`).join("")}</table>`
+    : `<p class="note">${t(state.mode === "custom" ? "customHint" : "nothing")}</p>`;
+  const leftover = Math.round((tot.u - a.flexPulls * PULL_UNITS) * UNIT);
   const monthlyDays = (qty?.monthly || 0) * MONTHLY_DAYS;
   $("result").innerHTML = head + `<div class="totals">${tiles.join("")}</div>${table}
-    ${leftover ? `<p class="note">Plus ${fmt(leftover)} Lumina/Dust left over, short of another pull.</p>` : ""}
-    ${monthlyDays ? `<p class="note">Counts every monthly pass day: ${monthlyDays} daily logins to collect all of its Dust.</p>` : ""}
-    ${state.mode === "custom" && rows.length ? `<button class="clear" id="clearCustom">Clear</button>` : ""}`;
+    ${leftover ? `<p class="note">${t("leftover", {n:fmt(leftover)})}</p>` : ""}
+    ${monthlyDays ? `<p class="note">${t("monthlyDays", {n:monthlyDays})}</p>` : ""}
+    ${state.mode === "custom" && rows.length ? `<button class="clear" id="clearCustom">${t("clear")}</button>` : ""}`;
 }
 
 function compute(){
@@ -434,23 +796,43 @@ function compute(){
   if (ROUTE === null) ROUTE = {};
 }
 
-const BANNER_NOTE = {
-  trekker:"Cerulean Tickets count as pulls; Gold Disc and standard tickets don't. Hard pity is 160 pulls (50/50 on the featured Trekker), and you can pick the featured one at 120 pulls once per banner.",
-  disc:"300 Gold Disc is one pull; Cerulean Tickets and standard tickets don't count. The featured disc is guaranteed by 120 pulls (75/25).",
-  both:"Plan for both limited banners at once: Cerulean Tickets go to the Trekker banner, Gold Disc to the Disc banner, and Lumina/Dust covers whichever falls short.",
-};
+function renderFoot(){
+  const rows = tList("unpriced").map(r => `<tr>${r.map(c => `<td>${c}</td>`).join("")}</tr>`).join("");
+  $("foot").innerHTML = `<h3>${t("srcHead")}</h3><ul>${tList("src").map(([what, url, desc]) => `<li>${what}: <a href="${url}" target="_blank" rel="noopener">${desc}</a></li>`).join("")}</ul>
+    <h3>${t("assumeHead")}</h3><ul>${tList("assume").map(x => `<li>${x}</li>`).join("")}</ul>
+    <h3>${t("leftHead")}</h3><table><tr><th>${t("thItem")}</th><th>${t("thPrice")}</th><th>${t("thWhy")}</th></tr>${rows}</table>
+    <p>${t("disclaimer")}</p>`;
+}
+
+function applyLang(){
+  document.documentElement.lang = state.lang;
+  document.title = t("docTitle");
+  document.querySelectorAll("[data-t]").forEach(el => el.textContent = t(el.dataset.t));
+  document.querySelectorAll("[data-t-title]").forEach(el => el.title = t(el.dataset.tTitle));
+  $("asof").textContent = t("asof", {date:new Date(AS_OF).toLocaleDateString(state.lang, {year:"numeric", month:"short", day:"numeric"})});
+  renderFoot();
+}
+
+function fillSelects(){
+  $("langSel").innerHTML = Object.entries(LANGS).map(([k, v]) => `<option value="${k}">${v}</option>`).join("");
+  $("curSel").innerHTML = Object.entries(CURRENCIES).map(([k, v]) => `<option value="${k}">${k} (${v.symbol})</option>`).join("");
+}
 
 function render(){
+  $("langSel").value = state.lang; $("curSel").value = state.currency;
+  applyLang();
   document.querySelectorAll("#bannerSeg button").forEach(b => b.classList.toggle("on", b.dataset.banner === state.banner));
   document.querySelectorAll("#modeSeg button").forEach(b => b.classList.toggle("on", b.dataset.mode === state.mode));
-  $("bannerNote").textContent = BANNER_NOTE[state.banner];
+  $("bannerNote").textContent = t({trekker:"noteTrekker", disc:"noteDisc", both:"noteBoth"}[state.banner]);
   $("haveCerWrap").style.display = wantT() ? "" : "none";
   $("haveGoldWrap").style.display = wantD() ? "" : "none";
   $("haveCur").value = state.have.cur; $("haveCer").value = state.have.cer; $("haveGold").value = state.have.gold;
   $("goalTWrap").style.display = state.mode === "pulls" && wantT() ? "" : "none";
   $("goalDWrap").style.display = state.mode === "pulls" && wantD() ? "" : "none";
   $("goalBWrap").style.display = state.mode === "budget" ? "" : "none";
-  $("goalT").value = state.goal.trekker; $("goalD").value = state.goal.disc; $("goalB").value = state.goal.budget;
+  $("goalBLabel").textContent = t("goalB", {cur:cur().symbol});
+  $("goalB").step = cur().whole ? 100 : 5;
+  $("goalT").value = state.goal.trekker; $("goalD").value = state.goal.disc; $("goalB").value = budget() / 100;
   compute();
   save();
 }
@@ -458,11 +840,13 @@ function render(){
 document.addEventListener("click", e => {
   const b = e.target.closest("button");
   if (!b) return;
-  if (b.dataset.banner) { state.banner = b.dataset.banner; render(); }
-  else if (b.dataset.mode) { if (b.dataset.mode === "custom" && state.mode !== "custom" && !Object.keys(state.custom).length) state.custom = {...ROUTE}; state.mode = b.dataset.mode; render(); }
-  else if (b.dataset.inc) { const it = offers().find(o => o.id === b.dataset.inc); const q = state.custom[it.id] || 0; if (q < it.max) state.custom[it.id] = q + 1; render(); }
-  else if (b.dataset.dec) { const q = state.custom[b.dataset.dec] || 0; if (q > 1) state.custom[b.dataset.dec] = q - 1; else delete state.custom[b.dataset.dec]; render(); }
-  else if (b.id === "clearCustom") { state.custom = {}; render(); }
+  if (b.dataset.banner) state.banner = b.dataset.banner;
+  else if (b.dataset.mode) { if (b.dataset.mode === "custom" && state.mode !== "custom" && !Object.keys(state.custom).length) state.custom = {...ROUTE}; state.mode = b.dataset.mode; }
+  else if (b.dataset.inc) { const it = offers().find(o => o.id === b.dataset.inc); const q = state.custom[it.id] || 0; if (q < it.max) state.custom[it.id] = q + 1; }
+  else if (b.dataset.dec) { const q = state.custom[b.dataset.dec] || 0; if (q > 1) state.custom[b.dataset.dec] = q - 1; else delete state.custom[b.dataset.dec]; }
+  else if (b.id === "clearCustom") state.custom = {};
+  else return;
+  render();
 });
 document.addEventListener("change", e => {
   const el = e.target;
@@ -474,37 +858,15 @@ document.addEventListener("change", e => {
   else if (el.id === "haveGold") state.have.gold = num(el);
   else if (el.id === "goalT") state.goal.trekker = num(el);
   else if (el.id === "goalD") state.goal.disc = num(el);
-  else if (el.id === "goalB") state.goal.budget = Math.min(MAX_BUDGET, Math.max(0, Number(el.value) || 0));
+  else if (el.id === "goalB") state.goal.budget[state.currency] = Math.round(Math.max(0, Number(el.value) || 0) * 100);
+  else if (el.id === "langSel") state.lang = el.value;
+  else if (el.id === "curSel") state.currency = el.value;
   else return;
   render();
 });
 
-function renderFoot(){
-  $("asof").textContent = `Prices checked ${AS_OF}. Global server only; app-store prices outside the US can differ.`;
-  $("foot").innerHTML = FOOT;
-}
-const SRC = [
-  ["Top-up packs, bonuses, monthly pass", "https://stellasora.miraheze.org/wiki/Shop", "community wiki Shop page, edited 2026-10-20"],
-  ["Event Sale bundle contents and limits", "https://stellasora.miraheze.org/wiki/Shop/history", "wiki Shop history, unchanged from Dec 2025 to Sep 2026"],
-  ["Startup Grant rewards", "https://stellasora.miraheze.org/wiki/Startup_Grant", "wiki, 50-tier table, edited 2026-05-03"],
-  ["Pull cost, rates and pity", "https://stellasora.miraheze.org/wiki/Recruit", "wiki Recruit page, edited 2026-02-03"],
-  ["Version 2.3 sale dates", "https://stellasora.global/news/5401", "official notice"],
-  ["$99.99, $14.99 and $32.99 prices", "https://apps.apple.com/us/app/-/id6738407069", "US App Store in-app purchase list"],
-];
-const ASSUME = [
-  "Lumina counts 1:1 as Dust (300 a pull). No Global source states the rate.",
-  "The 490 Lumina pack is $5.99 (wiki); one reseller lists $4.99. The 1,015 pack is 1,050 at one reseller.",
-  "Every Event Sale is assumed to carry the standard eight bundles at their usual prices; the 2.3 notice names them but gives no prices.",
-  "Deluxe Choice Boxes, Silver Disc, Sprout Tickets and materials count as zero pulls for a limited banner.",
-  "Prices are US App Store USD. The Yostar Top-Up Center is said to be a little cheaper; other storefronts and currencies differ.",
-];
-const FOOT = `<h3>Sources</h3><ul>${SRC.map(([what, url, desc]) => `<li>${what}: <a href="${url}" target="_blank" rel="noopener">${desc}</a></li>`).join("")}</ul>
-<h3>Assumptions</h3><ul>${ASSUME.map(a => `<li>${a}</li>`).join("")}</ul>
-<h3>Left out: no pull value known</h3><table><tr><th>Item</th><th>Price</th><th>Why</th></tr>${UNPRICED.map(r => `<tr>${r.map(c => `<td>${c}</td>`).join("")}</tr>`).join("")}</table>
-<p>Unofficial fan tool, not affiliated with Yostar. Item icons belong to Yostar, via the Stella Sora community wiki. Your inputs stay in this browser.</p>`;
-
 load();
-renderFoot();
+fillSelects();
 render();
 </script>
 </body>
