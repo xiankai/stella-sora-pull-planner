@@ -9,3 +9,5 @@ Unofficial fan tool, built with Claude Code. Not affiliated with or endorsed by 
 <!-- throwaway test -->
 
 second test edit
+
+<!-- throwaway 2 -->
