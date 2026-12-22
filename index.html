@@ -510,8 +510,9 @@ const state = {lang:null, currency:null, banner:"trekker", mode:"pulls", goal:{t
 const $ = id => document.getElementById(id);
 const num = el => Math.max(0, Math.floor(Number(el.value) || 0));
 const fmt = n => Math.round(n).toLocaleString(state.lang);
-const t = (key, vars = {}) => String(T[state.lang]?.[key] ?? T.en[key]).replace(/\{(\w+)\}/g, (_, k) => vars[k] ?? nm(k));
-const tList = key => T[state.lang]?.[key] ?? T.en[key];
+const fillNames = (text, vars = {}) => String(text).replace(/\{(\w+)\}/g, (_, k) => vars[k] ?? nm(k));
+const t = (key, vars = {}) => fillNames(T[state.lang]?.[key] ?? T.en[key], vars);
+const tList = key => (T[state.lang]?.[key] ?? T.en[key]).map(entry => Array.isArray(entry) ? entry.map(cell => fillNames(cell)) : fillNames(entry));
 const nm = key => NAMES[state.lang]?.[key] ?? NAMES.en[key];
 const cur = () => CURRENCIES[state.currency];
 const priceOf = usd => cur().prices[usd];
