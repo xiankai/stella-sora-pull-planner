@@ -48,6 +48,8 @@ input[type=number].big{width:150px;font-size:18px;font-weight:600}
 .card .icons img:only-child{width:auto;height:40px}
 .card .name{font-weight:600}
 .card .val{font-size:13px;color:var(--dim)}
+.card .val .pill{margin-left:0}
+.card .val.gone{opacity:.45;text-decoration:line-through}
 .card .price{font-weight:700;font-size:16px}
 .card .eff{position:absolute;top:10px;right:10px;font-size:12px;font-weight:700;border-radius:999px;padding:2px 8px;color:#fff}
 .rate,.tot b .rate{color:var(--acc);font-weight:700}
@@ -237,7 +239,7 @@ const T = {
     shopNote:"The % on each card is its pulls per spend, with the 75 {lumina} pack after its first-time bonus as 100%; higher is better. Green is the best third of what you can still buy, red the worst. One pull is 300 Lumina or Dust (either banner), one Cerulean Ticket (Trekker banner) or 300 Gold Disc (Disc banner). Tick a first-time bonus you have already used, and set what you've already bought of capped items.",
     catTopup:"Top-up packs", catPass:"Passes", catBundle:"Event Sale bundles",
     perPull:"{p}/pull", noTicket:"no {t}", limitedTicket:"limited ticket", pullsEq:"= {n} pulls",
-    firstTag:"first-time ×2", afterFirst:"after first", usedBonus:"I've used this bonus", bonusUsed:"First-time bonus used",
+    firstTag:"first-time ×2", afterFirst:"after first", usedBonus:"I've used this bonus",
     daysLeft:"Days left on it", alreadyBought:"Already bought", canBuy:"Can buy {n} more", noneLeft:"None left to buy",
     perSeason:"per season", perSale:"per Event Sale", saleUntil:"On sale until {d}",
     monthlyNote:"600 Lumina now, then 150 Dust a day for 30 days. Missed days are lost. Stacks to 210 days.",
@@ -294,7 +296,7 @@ const T = {
     shopNote:"カード右上の%は、購入額あたりのガチャ回数の効率です（初回ボーナス使用後の{lumina}75パック＝100%、高いほどお得）。購入可能な中で効率の良い3分の1が緑、悪い3分の1が赤。1回＝{lumina}/{dust}300（どちらのガチャでも可）、{cerulean}1枚（巡遊者ガチャ）、{gold}300（ロスレコガチャ）。使用済みの初回ボーナスにチェックを入れ、上限のある商品は購入済み数を入力してください。",
     catTopup:"チャージパック", catPass:"パス", catBundle:"イベントセール",
     perPull:"{p}/回", noTicket:"{t}なし", limitedTicket:"限定チケット", pullsEq:"＝{n}回分",
-    firstTag:"初回2倍", afterFirst:"2回目以降", usedBonus:"初回ボーナス使用済み", bonusUsed:"初回ボーナス使用済み",
+    firstTag:"初回2倍", afterFirst:"2回目以降", usedBonus:"初回ボーナス使用済み",
     daysLeft:"残り日数", alreadyBought:"購入済み", canBuy:"あと{n}回購入可", noneLeft:"購入上限に到達",
     perSeason:"シーズンごと", perSale:"セールごと", saleUntil:"{d}まで販売",
     monthlyNote:"購入時に{lumina}600、その後30日間毎日{dust}150。受け取り忘れた日の分は消えます。210日まで重ねて購入可。",
@@ -350,7 +352,7 @@ const T = {
     shopNote:"카드 오른쪽 위 %는 지출 대비 뽑기 효율입니다(첫 구매 보너스를 쓴 뒤의 {lumina} 75 팩 = 100%, 높을수록 이득). 아직 살 수 있는 것 중 효율이 가장 좋은 3분의 1이 초록, 가장 나쁜 3분의 1이 빨강입니다. 1회 = {lumina}/{dust} 300(어느 배너든 가능), {cerulean} 1장(여행가 배너), {gold} 300(레코드 배너). 이미 쓴 첫 구매 보너스는 체크하고, 구매 제한이 있는 상품은 이미 산 개수를 입력하세요.",
     catTopup:"충전 팩", catPass:"패스", catBundle:"이벤트 세일 번들",
     perPull:"{p}/회", noTicket:"{t} 없음", limitedTicket:"한정 티켓", pullsEq:"= {n}회",
-    firstTag:"첫 구매 2배", afterFirst:"첫 구매 이후", usedBonus:"이 보너스를 이미 사용함", bonusUsed:"첫 구매 보너스 사용함",
+    firstTag:"첫 구매 2배", afterFirst:"첫 구매 이후", usedBonus:"이 보너스를 이미 사용함",
     daysLeft:"남은 일수", alreadyBought:"이미 구매", canBuy:"{n}개 더 구매 가능", noneLeft:"구매 한도 도달",
     perSeason:"시즌당", perSale:"이벤트 세일당", saleUntil:"{d}까지 판매",
     monthlyNote:"구매 즉시 {lumina} 600, 이후 30일간 매일 {dust} 150. 놓친 날은 사라집니다. 210일까지 중첩.",
@@ -406,7 +408,7 @@ const T = {
     shopNote:"卡片右上角的%為抽數相對花費的效率（首儲加贈用過後的{lumina}75儲值包＝100%，越高越划算）。在還能購買的項目中，效率最好的三分之一為綠色，最差的三分之一為紅色。1抽＝{lumina}/{dust}300（兩個卡池皆可）、{cerulean}1張（旅人池）或{gold}300（唱片池）。已用過的首儲加贈請打勾，有限購的項目請填已購數量。",
     catTopup:"儲值包", catPass:"通行證", catBundle:"活動特賣禮包",
     perPull:"{p}/抽", noTicket:"無{t}", limitedTicket:"限定券", pullsEq:"＝{n}抽",
-    firstTag:"首儲雙倍", afterFirst:"首儲之後", usedBonus:"已用過此加贈", bonusUsed:"首儲加贈已使用",
+    firstTag:"首儲雙倍", afterFirst:"首儲之後", usedBonus:"已用過此加贈",
     daysLeft:"剩餘天數", alreadyBought:"已購買", canBuy:"還能買{n}次", noneLeft:"已達限購",
     perSeason:"每季", perSale:"每次特賣", saleUntil:"販售至{d}",
     monthlyNote:"購買時得{lumina}600，之後30天每天{dust}150。漏領的天數會消失。最多疊加至210天。",
@@ -462,7 +464,7 @@ const T = {
     shopNote:"卡片右上角的%为抽数相对花费的效率（首充赠送用过后的{lumina}75充值包＝100%，越高越划算）。在还能购买的项目中，效率最好的三分之一为绿色，最差的三分之一为红色。1抽＝{lumina}/{dust}300（两个卡池都可用）、{cerulean}1张（旅人池）或{gold}300（秘纹池）。已用过的首充赠送请打勾，有限购的项目请填已购数量。",
     catTopup:"充值包", catPass:"通行证", catBundle:"活动特卖礼包",
     perPull:"{p}/抽", noTicket:"无{t}", limitedTicket:"限定券", pullsEq:"＝{n}抽",
-    firstTag:"首充双倍", afterFirst:"首充之后", usedBonus:"已用过此赠送", bonusUsed:"首充赠送已使用",
+    firstTag:"首充双倍", afterFirst:"首充之后", usedBonus:"已用过此赠送",
     daysLeft:"剩余天数", alreadyBought:"已购买", canBuy:"还能买{n}次", noneLeft:"已达限购",
     perSeason:"每赛季", perSale:"每次特卖", saleUntil:"售卖至{d}",
     monthlyNote:"购买时得{lumina}600，之后30天每天{dust}150。漏领的天数会作废。最多叠加至210天。",
@@ -732,8 +734,6 @@ let ROUTE = {};
 
 function cardExtras(o){
   const extra = [];
-  if (o.group === "topup" && o.tag === "firstTag") extra.push(`<label class="opt"><input type="checkbox" data-first="${o.src}"> ${t("usedBonus")}</label>`);
-  if (o.group === "topup" && state.firstUsed[o.src]) extra.push(`<label class="opt"><input type="checkbox" data-first="${o.src}" checked> ${t("bonusUsed")}</label>`);
   if (o.id === "monthly") extra.push(`<label class="opt">${t("daysLeft")} ${smallInput(`data-monthly max="${MONTHLY_MAX_DAYS}"`, state.monthlyLeft, 70)}</label>`);
   if (o.limit != null) extra.push(`<label class="opt">${t("alreadyBought")} ${smallInput(`data-bought="${o.id}" max="${o.limit}"`, state.bought[o.id] || 0, 60)}</label>`);
   return extra.join("");
@@ -745,25 +745,76 @@ function cardNote(o){
   return "";
 }
 
+const rateBadge = (o, effColor) => {
+  const pp = perPull(o);
+  return isFinite(pp)
+    ? `<span class="eff" style="background:${effColor(pp)}">${relativeValue(pp)}</span>`
+    : `<span class="eff" style="background:var(--dim)">${t("noTicket", {t:ticketLabel()})}</span>`;
+};
+const pullsLine = o => {
+  const pp = perPull(o);
+  return `<div class="val">${t("pullsEq", {n:usablePulls(o).toFixed(1)})}${isFinite(pp) ? ` · ${t("perPull", {p:money(pp)})}` : ""}</div>`;
+};
+const stepperHtml = (id, q) => `<div class="stepper"><button type="button" data-dec="${id}">−</button><span>${q}</span><button type="button" data-inc="${id}">+</button></div>`;
+const plannedQty = () => (state.mode === "custom" ? state.custom : ROUTE) || {};
+
+function topupOffer(tp, first){
+  const contents = {lumina:tp.base + (first ? tp.first : tp.repeat)};
+  return {price:priceOf(tp.usd), contents, ...vectorOf(contents)};
+}
+
+function topupCard(tp, effColor){
+  const used = !!state.firstUsed[tp.id];
+  const first = topupOffer(tp, true), repeat = topupOffer(tp, false);
+  const active = used ? repeat : first;
+  const custom = state.mode === "custom";
+  const q = (plannedQty()[tp.id + "f"] || 0) + (plannedQty()[tp.id + "r"] || 0);
+  const rateLine = (o, label, cls) => `<div class="val ${cls}"><span class="pill">${t(label)}</span> ${contentsText(o.contents)} · ${relativeValue(perPull(o))}</div>`;
+  return `<div class="card${q ? " pick" : ""}">
+        ${rateBadge(active, effColor)}
+        <div class="icons">${iconsHtml(["lumina"])}</div>
+        <div class="name">${fmt(tp.base)} ${nm("lumina")}</div>
+        ${rateLine(first, "firstTag", used ? "gone" : "")}
+        ${rateLine(repeat, "afterFirst", "")}
+        <div class="val">${t("pullsEq", {n:usablePulls(active).toFixed(1)})}</div>
+        <div class="val">${t("perPull", {p:money(perPull(active))})}</div>
+        <label class="opt"><input type="checkbox" data-first="${tp.id}"${used ? " checked" : ""}> ${t("usedBonus")}</label>
+        <div class="price">${money(active.price)}</div>
+        ${custom ? stepperHtml(tp.id + "r", q) : ""}
+        ${!custom && q ? `<span class="qty">×${q}</span>` : ""}
+      </div>`;
+}
+
+function countFirstPurchaseAtBonus(qty){
+  for (const {id} of TOPUPS) {
+    const total = (qty[id + "f"] || 0) + (qty[id + "r"] || 0);
+    const first = total > 0 && !state.firstUsed[id] ? 1 : 0;
+    delete qty[id + "f"]; delete qty[id + "r"];
+    if (first) qty[id + "f"] = first;
+    if (total > first) qty[id + "r"] = total - first;
+  }
+}
+
 function renderShop(items){
   const effColor = effScale(items);
   const groups = [["topup","catTopup"],["pass","catPass"],["bundle","catBundle"]];
   const custom = state.mode === "custom";
   $("shop").innerHTML = groups.map(([g, title]) => {
+    if (g === "topup") return `<h3>${t(title)}</h3><div class="cards">${TOPUPS.filter(tp => priceOf(tp.usd) != null).map(tp => topupCard(tp, effColor)).join("")}</div>`;
     const list = items.filter(o => o.group === g);
     if (!list.length) return "";
     return `<h3>${t(title)}</h3><div class="cards">${list.map(o => {
       const pp = perPull(o);
-      const q = custom ? (state.custom[o.id] || 0) : (ROUTE[o.id] || 0);
+      const q = plannedQty()[o.id] || 0;
       const capped = o.max !== Infinity;
       const note = cardNote(o);
-      const stepper = custom && o.max > 0 ? `<div class="stepper"><button type="button" data-dec="${o.id}">−</button><span>${q}</span><button type="button" data-inc="${o.id}">+</button></div>` : "";
+      const stepper = custom && o.max > 0 ? stepperHtml(o.id, q) : "";
       return `<div class="card${q ? " pick" : ""}${o.max <= 0 || !isFinite(pp) ? " off" : ""}">
-        ${isFinite(pp) ? `<span class="eff" style="background:${effColor(pp)}">${relativeValue(pp)}</span>` : `<span class="eff" style="background:var(--dim)">${t("noTicket", {t:ticketLabel()})}</span>`}
+        ${rateBadge(o, effColor)}
         <div class="icons">${iconsHtml(o.icons)}</div>
         <div class="name">${itemName(o)}${o.tag ? `<span class="pill">${t(o.tag)}</span>` : ""}</div>
         <div class="val">${contentsText(o.contents)}</div>
-        <div class="val">${t("pullsEq", {n:usablePulls(o).toFixed(1)})}${isFinite(pp) ? ` · ${t("perPull", {p:money(pp)})}` : ""}</div>
+        ${pullsLine(o)}
         ${note ? `<div class="limit">${note}</div>` : ""}
         ${capped ? `<div class="limit">${o.max <= 0 ? t("noneLeft") : t("canBuy", {n:o.max})}${o.period ? ` (${t(o.period)})` : ""}</div>` : ""}
         ${o.ends ? `<div class="limit">${t("saleUntil", {d:saleEndText(o.ends)})}</div>` : ""}
@@ -826,6 +877,8 @@ function compute(){
   const items = offers();
   if (state.mode === "pulls") ROUTE = routeForPulls(items);
   else if (state.mode === "budget") ROUTE = routeForBudget(items);
+  countFirstPurchaseAtBonus(state.custom);
+  if (ROUTE) countFirstPurchaseAtBonus(ROUTE);
   renderShop(items);
   renderResult(items);
   if (ROUTE === null) ROUTE = {};
@@ -896,14 +949,18 @@ document.addEventListener("click", e => {
   if (b.dataset.banner) state.banner = b.dataset.banner;
   else if (b.dataset.mode) { if (b.dataset.mode === "custom" && state.mode !== "custom" && !Object.keys(state.custom).length) state.custom = {...ROUTE}; state.mode = b.dataset.mode; }
   else if (b.dataset.inc) { const it = offers().find(o => o.id === b.dataset.inc); const q = state.custom[it.id] || 0; if (q < it.max) state.custom[it.id] = q + 1; }
-  else if (b.dataset.dec) { const q = state.custom[b.dataset.dec] || 0; if (q > 1) state.custom[b.dataset.dec] = q - 1; else delete state.custom[b.dataset.dec]; }
+  else if (b.dataset.dec) {
+    const id = state.custom[b.dataset.dec] ? b.dataset.dec : b.dataset.dec.replace(/^(t\d+)r$/, "$1f");
+    const q = state.custom[id] || 0;
+    if (q > 1) state.custom[id] = q - 1; else delete state.custom[id];
+  }
   else if (b.id === "clearCustom") state.custom = {};
   else return;
   render();
 });
 document.addEventListener("change", e => {
   const el = e.target;
-  if (el.dataset.first) { if (el.checked) state.firstUsed[el.dataset.first] = true; else delete state.firstUsed[el.dataset.first]; for (const k of Object.keys(state.custom)) if (k.startsWith(el.dataset.first)) delete state.custom[k]; }
+  if (el.dataset.first) { if (el.checked) state.firstUsed[el.dataset.first] = true; else delete state.firstUsed[el.dataset.first]; }
   else if ("monthly" in el.dataset) state.monthlyLeft = Math.min(MONTHLY_MAX_DAYS, num(el));
   else if (el.dataset.bought) state.bought[el.dataset.bought] = num(el);
   else if (el.id === "haveCur") state.have.cur = num(el);
