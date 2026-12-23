@@ -50,6 +50,7 @@ input[type=number].big{width:150px;font-size:18px;font-weight:600}
 .card .val{font-size:13px;color:var(--dim)}
 .card .val .pill{margin-left:0}
 .card .val.gone{opacity:.45;text-decoration:line-through}
+.card .price s{font-weight:400;font-size:12px;color:var(--dim);margin-left:4px}
 .card .price{font-weight:700;font-size:16px}
 .card .eff{position:absolute;top:10px;right:10px;font-size:12px;font-weight:700;border-radius:999px;padding:2px 8px;color:#fff}
 .rate,.tot b .rate{color:var(--acc);font-weight:700}
@@ -113,6 +114,13 @@ button.clear{border:1px solid var(--line);background:#fff;border-radius:999px;pa
 
   <section class="panel">
     <h2><span class="num">2</span><span data-t="step2"></span></h2>
+    <div class="row">
+      <div class="seg" id="storeSeg">
+        <button type="button" data-store="center"><span data-t="storeCenter"></span></button>
+        <button type="button" data-store="app"><span data-t="storeApp"></span></button>
+      </div>
+    </div>
+    <p class="note" id="storeNote"></p>
     <p class="note" data-t="shopNote"></p>
     <div id="shop"></div>
   </section>
@@ -139,7 +147,7 @@ button.clear{border:1px solid var(--line);background:#fff;border-radius:999px;pa
 </div>
 
 <script>
-const AS_OF = "2026-12-21";
+const AS_OF = "2026-12-23";
 const PULL = 300;
 const UNIT = 5;
 const PULL_UNITS = PULL / UNIT;
@@ -162,6 +170,7 @@ const TOPUPS = [
 
 const PASSES = [
   {id:"monthly", usd:"4.99", icons:["monthly"], contents:{lumina:600, dust:MONTHLY_DAILY_DUST * MONTHLY_DAYS}},
+  {id:"ascent", usd:"1.99", icons:["lumina"], contents:{lumina:300, other:"ascentOther"}},
   {id:"elite", usd:"8.99", limit:1, period:"perSeason", icons:["elite"], contents:{dust:1280, cerulean:3, gold:900, other:"eliteOther"}},
 ];
 
@@ -175,23 +184,34 @@ const BUNDLES = [
   {id:"heartfelt",    usd:"8.99",  limit:1, icons:["cerulean"], contents:{cerulean:5, other:"heartfeltOther"}},
 ].map(b => ({...b, period:"perSale", ends:SALE_ENDS}));
 
+// `centerPrice`: sold only in the Yostar Top-Up Center, at a fixed US$ price its discount doesn't apply to.
+const ONCE_PACKS = [
+  {id:"topupTicket",     centerPrice:1139, icons:["cerulean"], contents:{cerulean:10}},
+  {id:"topupDisc",       centerPrice:1139, icons:["gold"], contents:{gold:3000}},
+  {id:"departureTicket", usd:"9.99", icons:["cerulean"], contents:{cerulean:10}},
+  {id:"departureDisc",   usd:"9.99", icons:["gold"], contents:{gold:3000}},
+].map(b => ({...b, limit:1, period:"perAccount"}));
+
+// Yostar Top-Up Center prices (5% off), in US cents, as listed on 2026-12-23. "9.99" is worked out: that pack was sold out on the account used.
+const TOPUP_CENTER = {"0.99":94,"1.99":189,"2.99":284,"4.99":474,"5.99":569,"8.99":854,"9.99":949,"11.99":1139,"14.99":1424,"22.99":2184,"25.99":2469,"32.99":3134,"49.99":4749,"99.99":9499};
+
 const CURRENCIES = {
-  USD:{symbol:"US$", whole:false, prices:{"0.99":99,"2.99":299,"4.99":499,"5.99":599,"8.99":899,"11.99":1199,"14.99":1499,"22.99":2299,"25.99":2599,"32.99":3299,"49.99":4999,"99.99":9999}},
-  // Local App Store prices, read 2026-12-21 (stored copies Oct 7 to Dec 16, 2026). Missing points are left out on purpose.
+  USD:{symbol:"US$", whole:false, prices:{"0.99":99,"1.99":199,"2.99":299,"4.99":499,"5.99":599,"8.99":899,"9.99":999,"11.99":1199,"14.99":1499,"22.99":2299,"25.99":2599,"32.99":3299,"49.99":4999,"99.99":9999}},
+  // Local App Store prices, read 2026-12-21 to 23 (some from stored copies, Oct 7 to Dec 16, 2026). Missing points are left out on purpose.
   // `inferred`: points taken from Arknights (also Yostar) at the same US$ price, not from Stella Sora's own list.
   // JPY, KRW, TWD, HKD, VND: the Global app isn't sold in those storefronts, so there is no Global price to show.
-  EUR:{symbol:"€", whole:false, store:"de", prices:{"0.99":99,"2.99":299,"4.99":599,"8.99":999,"14.99":1799,"25.99":2999,"49.99":5999,"99.99":9999}, inferred:["25.99","49.99"]},
-  GBP:{symbol:"£", whole:false, store:"gb", prices:{"0.99":99,"4.99":499,"8.99":899,"14.99":1499,"25.99":2499,"49.99":4999,"99.99":9999}, inferred:["25.99","49.99","99.99"]},
-  AUD:{symbol:"A$", whole:false, store:"au", prices:{"0.99":199,"4.99":799,"8.99":1499,"14.99":2299,"25.99":3999,"49.99":7999,"99.99":14999}, inferred:["0.99","25.99","49.99","99.99"]},
-  CAD:{symbol:"CA$", whole:false, store:"ca", prices:{"0.99":99,"4.99":699,"8.99":1199,"14.99":1999,"25.99":3499,"49.99":6999,"99.99":12999}, inferred:["25.99","49.99","99.99"]},
+  EUR:{symbol:"€", whole:false, store:"de", prices:{"1.99":199,"9.99":999,"0.99":99,"2.99":299,"4.99":599,"8.99":999,"14.99":1799,"25.99":2999,"49.99":5999,"99.99":9999}, inferred:["25.99","49.99"]},
+  GBP:{symbol:"£", whole:false, store:"gb", prices:{"9.99":999,"0.99":99,"4.99":499,"8.99":899,"14.99":1499,"25.99":2499,"49.99":4999,"99.99":9999}, inferred:["25.99","49.99","99.99"]},
+  AUD:{symbol:"A$", whole:false, store:"au", prices:{"1.99":299,"9.99":1499,"0.99":199,"4.99":799,"8.99":1499,"14.99":2299,"25.99":3999,"49.99":7999,"99.99":14999}, inferred:["0.99","25.99","49.99","99.99"]},
+  CAD:{symbol:"CA$", whole:false, store:"ca", prices:{"1.99":299,"9.99":1299,"0.99":99,"4.99":699,"8.99":1199,"14.99":1999,"25.99":3499,"49.99":6999,"99.99":12999}, inferred:["25.99","49.99","99.99"]},
   SGD:{symbol:"S$", whole:false, store:"sg", prices:{"0.99":98,"4.99":698,"8.99":1298,"14.99":1998,"25.99":3998,"49.99":6998,"99.99":14998}, inferred:["25.99","49.99","99.99"]},
-  MYR:{symbol:"RM", whole:false, store:"my", prices:{"0.99":490,"4.99":2290,"8.99":3990,"14.99":6990,"25.99":11990,"99.99":49990}, inferred:["25.99","99.99"]},
-  THB:{symbol:"฿", whole:false, store:"th", prices:{"0.99":2900,"4.99":19900,"8.99":29900,"14.99":49900,"25.99":99900,"99.99":399000}, inferred:["25.99","99.99"]},
-  IDR:{symbol:"Rp", whole:true, store:"id", prices:{"0.99":1900000,"4.99":9900000,"5.99":11900000,"8.99":17900000,"14.99":29900000,"25.99":49900000,"99.99":199900000}, inferred:["25.99","99.99"]},
-  PHP:{symbol:"₱", whole:false, store:"ph", prices:{"0.99":4900,"4.99":29900,"8.99":59900,"14.99":99900,"25.99":179000,"99.99":599000}, inferred:["25.99","99.99"]},
-  INR:{symbol:"₹", whole:false, store:"in", prices:{"0.99":9900,"4.99":49900,"8.99":99900,"14.99":149900,"25.99":249900}, inferred:["25.99"]},
-  BRL:{symbol:"R$", whole:false, store:"br", prices:{"0.99":690,"4.99":2990,"8.99":5990,"14.99":9990,"25.99":17990,"99.99":59990}, inferred:["25.99","99.99"]},
-  MXN:{symbol:"MX$", whole:false, store:"mx", prices:{"0.99":1900,"4.99":9900,"8.99":19900,"14.99":29900,"25.99":59900,"99.99":199900}, inferred:["25.99","99.99"]},
+  MYR:{symbol:"RM", whole:false, store:"my", prices:{"1.99":990,"9.99":4990,"0.99":490,"4.99":2290,"8.99":3990,"14.99":6990,"25.99":11990,"99.99":49990}, inferred:["25.99","99.99"]},
+  THB:{symbol:"฿", whole:false, store:"th", prices:{"1.99":7900,"9.99":39900,"0.99":2900,"4.99":19900,"8.99":29900,"14.99":49900,"25.99":99900,"99.99":399000}, inferred:["25.99","99.99"]},
+  IDR:{symbol:"Rp", whole:true, store:"id", prices:{"1.99":3900000,"9.99":19900000,"0.99":1900000,"4.99":9900000,"5.99":11900000,"8.99":17900000,"14.99":29900000,"25.99":49900000,"99.99":199900000}, inferred:["25.99","99.99"]},
+  PHP:{symbol:"₱", whole:false, store:"ph", prices:{"1.99":12900,"9.99":59900,"0.99":4900,"4.99":29900,"8.99":59900,"14.99":99900,"25.99":179000,"99.99":599000}, inferred:["25.99","99.99"]},
+  INR:{symbol:"₹", whole:false, store:"in", prices:{"9.99":99900,"22.99":229900,"0.99":9900,"4.99":49900,"8.99":99900,"14.99":149900,"25.99":249900}, inferred:["25.99"]},
+  BRL:{symbol:"R$", whole:false, store:"br", prices:{"1.99":1290,"9.99":5990,"0.99":690,"4.99":2990,"8.99":5990,"14.99":9990,"25.99":17990,"99.99":59990}, inferred:["25.99","99.99"]},
+  MXN:{symbol:"MX$", whole:false, store:"mx", prices:{"32.99":69900,"0.99":1900,"4.99":9900,"8.99":19900,"14.99":29900,"25.99":59900,"99.99":199900}, inferred:["25.99","99.99"]},
 };
 const PRICE_SOURCE = {USD:"usStore"};
 
@@ -211,7 +231,8 @@ const LANGS = {en:"English", ja:"日本語", ko:"한국어", "zh-TW":"繁體中�
 
 const NAMES = {
   en:{lumina:"Lumina", dust:"Dust", cerulean:"Cerulean Ticket", gold:"Gold Disc", sprout:"Sprout Ticket", silver:"Silver Disc", choiceBox:"Deluxe Choice Box",
-    monthly:"Everbright Wishes (Stardust)", elite:"Startup Grant: Elite", royal:"Royal",
+    monthly:"Everbright Wishes (Stardust)", ascent:"Everbright Wishes: Ascent",
+    topupTicket:"Top-up Ticket Set", topupDisc:"Top-up Disc Set", departureTicket:"Departure: Cerulean Ticket Set", departureDisc:"Departure: Gold Disc Set", elite:"Startup Grant: Elite", royal:"Royal",
     ticketDeal:"Ticket Deal Set", discSpecial:"Special Disc Set", ticketValue:"Ticket Value Set", discValue:"Disc Value Set",
     ticketDeluxe:"Deluxe Ticket Set", discDeluxe:"Deluxe Disc Set", heartfelt:"Heartfelt Bundle"},
   // Official names from each language's regional server (not the Global client). Names not confirmed fall back to English.
@@ -228,7 +249,7 @@ const T = {
   en:{
     docTitle:"Stella Sora Pull Planner (Global)", title:"Stella Sora Pull Planner", tag:"Global",
     language:"Language", currency:"Currency",
-    noLocalPrice:"No {cur} App Store price found for: {list}. They're left out of the shop and the plan.", inferredPrice:"{cur} prices at {list} come from another Yostar game (Arknights) at the same US$ price, not from Stella Sora's own list.", localPrices:"{cur} prices", storeDesc:"App Store ({store}) list, read 2026-12-21",
+    noLocalPrice:"No {cur} App Store price found for: {list}. They're left out of the shop and the plan.", inferredPrice:"{cur} prices at {list} come from another Yostar game (Arknights) at the same US$ price, not from Stella Sora's own list.", localPrices:"{cur} prices", storeDesc:"App Store ({store}) list, read 2026-12-21/23",
     asof:"Prices checked {date}. Global server only.",
     step1:"What are you pulling on?", bannerTrekker:"Limited Trekker", bannerDisc:"Limited Disc", bannerBoth:"Both",
     noteTrekker:"Cerulean Tickets count as pulls; Gold Disc and standard tickets don't. Hard pity is 160 pulls (50/50 on the featured Trekker), and you can pick the featured one at 120 pulls once per banner.",
@@ -236,7 +257,11 @@ const T = {
     noteBoth:"Plan for both limited banners at once: Cerulean Tickets go to the Trekker banner, Gold Disc to the Disc banner, and Lumina/Dust covers whichever falls short.",
     haveCur:"Lumina + Dust you have", haveCer:"Cerulean Tickets you have", haveGold:"Gold Disc you have (300 = 1 pull)",
     step2:"The shop",
-    shopNote:"The % on each card is its pulls per spend, with the 75 {lumina} pack after its first-time bonus as 100%; higher is better. Green is the best third of what you can still buy, red the worst. One pull is 300 Lumina or Dust (either banner), one Cerulean Ticket (Trekker banner) or 300 Gold Disc (Disc banner). Tick a first-time bonus you have already used, and set what you've already bought of capped items.",
+    shopNote:"The % on each card is its pulls per spend, with the 75 {lumina} pack at App Store price, after its first-time bonus, as 100%; higher is better. Green is the best third of what you can still buy, red the worst. One pull is 300 Lumina or Dust (either banner), one Cerulean Ticket (Trekker banner) or 300 Gold Disc (Disc banner). Tick a first-time bonus you have already used, and set what you've already bought of capped items.",
+    storeCenter:"Yostar Top-Up Center (5% off)", storeApp:"App Store",
+    storeNoteCenter:"Official web store prices, before tax. You need a game account bound to a Yostar Account.", storeNoteApp:"US App Store prices, before tax.", storeNoteLocal:"App Store prices. The Yostar Top-Up Center is about 5% cheaper, but its prices were only checked in US$: switch the currency to USD to use them.",
+    catOnce:"One-time packs", perAccount:"per account", centerOnly:"Top-Up Center only. Its 5% discount doesn't apply.",
+    ascentNote:"300 Lumina right away, then daily stamina items for 30 days. No daily Dust. Stacks to 210 days.", ascentOther:"Vigor Soda, Stairs Passes",
     catTopup:"Top-up packs", catPass:"Passes", catBundle:"Event Sale bundles",
     perPull:"{p}/pull", noTicket:"no {t}", limitedTicket:"limited ticket", pullsEq:"= {n} pulls",
     firstTag:"first-time ×2", afterFirst:"after first", usedBonus:"I've used this bonus",
@@ -259,6 +284,9 @@ const T = {
     footSummary:"Sources and caveats", srcHead:"Sources", assumeHead:"Assumptions", leftHead:"Left out: no pull value known",
     thItem:"Item", thPrice:"Price", thWhy:"Why",
     src:[
+      ["Top-Up Center prices, packs and limits","https://payment.yo-star.com/product?id=csq6jqdtmqrbegpjlhog","official store, read 2026-12-23 (needs a Yostar login)"],
+      ["Everbright Wishes: Ascent contents","https://stellasora.global/news/2596","official notice, version 1.6"],
+      ["Top-Up Center one-time packs","https://stellasora.global/news/4963","official notice, version 2.0: permanent, not discounted"],
       ["Top-up packs, bonuses, monthly pass","https://stellasora.miraheze.org/wiki/Shop","community wiki Shop page, edited 2026-10-20"],
       ["Event Sale bundle contents and limits","https://stellasora.miraheze.org/wiki/Shop/history","wiki Shop history, unchanged from Dec 2025 to Sep 2026"],
       ["Startup Grant rewards","https://stellasora.miraheze.org/wiki/Startup_Grant","wiki, 50-tier table, edited 2026-05-03"],
@@ -268,16 +296,19 @@ const T = {
     ],
     assume:[
       "Lumina counts 1:1 as Dust (300 a pull). No Global source states the rate.",
-      "The 490 Lumina pack is US$5.99 (wiki); one reseller lists US$4.99. The 1,015 pack is 1,050 at one reseller.",
-      "The 2.3 Event Sale is assumed to carry the standard eight bundles at their usual prices; the notice names them but gives no prices.",
+      "The Top-up Disc Set was sold out on the account used to check, so its price is assumed to match the Top-up Ticket Set (US$11.39).",
+      "The Departure ticket and disc sets were sold out there too. US$9.99 is worked out from App Store prices in other countries, less 5% in the Top-Up Center. The Elite grant's Top-Up Center price is worked out the same way.",
+      "The store confirms the prices and limits of the eight Event Sale bundles. It gives contents only for the 10-ticket and 3,000-disc sets; the rest are the usual contents from the wiki.",
       "Deluxe Choice Boxes, Silver Disc, Sprout Tickets and materials count as zero pulls for a limited banner.",
-      "Prices are App Store prices for the chosen currency's storefront. The Yostar Top-Up Center is said to be a little cheaper; Google Play and Steam can differ.",
+      "Tax is not included and depends on where you live. Google Play and Steam prices can differ.",
     ],
     unpriced:[
-      ["Newcomer Gift: Welcome Pack, Trekker Choice, Cerulean Ticket Set, Gold Disc Set, Sprout Ticket Set","US$0.99–9.99, one each","No Global source lists the contents (the JP server's newcomer pack is 10 limited tickets)."],
-      ["Wishing Special Cerulean Ticket Set / Gold Disc Set","US$17.99, one a month","Contents not published for Global (the JP server's monthly pack is 10 tickets + 1,200 crystals)."],
-      ["Version 2.3 bundles (Festive Night, Tyrant's Appearance, Record Crescendo, Emblems Bloom, Snowish Supernova)","not published","New this version; prices and contents aren't out yet."],
-      ["Trekker Boost Bundle, weekly Trekker Boost Pack, Disc Tuning Bundle","US$5.99–11.99","Level-up materials only, no pulls."],
+      ["Celebration Deal Set (Festive Night)","US$3.99 (Top-Up Center 3.79), one","The store only says \"various materials\"."],
+      ["Special Skin Set (Festive Night)","US$6.99 (Top-Up Center 6.64), one","A Tyrant's Tower outfit and Brick of Dreams, no pulls."],
+      ["Record Crescendo, Emblems Bloom, Snowish Supernova bundles","not listed","Named in the 2.3 notice, but not in the Top-Up Center on 2026-12-23."],
+      ["Wishing: Cerulean Ticket Set / Gold Disc Set","US$17.99 (Top-Up Center 17.09), one a month","Lumina plus tickets or discs, but the store gives no amounts (the JP server's pack is 10 tickets + 1,200 crystals)."],
+      ["Departure: Welcome Pack, Trekker Choice Pack, Sprout Ticket Set","US$0.99, 4.99, 8.99, one each","No limited-banner pulls listed; contents only given as \"various materials\"."],
+      ["Trekker Boost Bundle, weekly Trekker Boost Pack, weekly Disc Tuning Pack","US$11.99, 5.99, 5.99","Level-up materials only, no pulls."],
     ],
     disclaimer:"Unofficial fan tool, not affiliated with Yostar. Item icons belong to Yostar, via the Stella Sora community wiki. Your inputs stay in this browser.",
   },
@@ -285,7 +316,7 @@ const T = {
   ja:{
     docTitle:"ステラソラ ガチャ単価プランナー（グローバル版）", title:"ステラソラ ガチャ単価プランナー", tag:"グローバル版",
     language:"言語", currency:"通貨",
-    noLocalPrice:"{cur}のApp Store価格が見つからない商品：{list}。ショップとプランから除外しています。", inferredPrice:"{cur}の{list}の価格は、同じUS$価格の別のYostarゲーム（アークナイツ）から推定しています。", localPrices:"{cur}の価格", storeDesc:"App Store（{store}）の一覧、2026-12-21確認",
+    noLocalPrice:"{cur}のApp Store価格が見つからない商品：{list}。ショップとプランから除外しています。", inferredPrice:"{cur}の{list}の価格は、同じUS$価格の別のYostarゲーム（アークナイツ）から推定しています。", localPrices:"{cur}の価格", storeDesc:"App Store（{store}）の一覧、2026-12-21/23確認",
     asof:"価格確認日：{date}。グローバル版のみ。",
     step1:"どのガチャを引く？", bannerTrekker:"限定巡遊者", bannerDisc:"限定ロスレコ", bannerBoth:"両方",
     noteTrekker:"{cerulean}は1枚で1回。{gold}と恒常チケットは含みません。天井は160回（ピックアップ巡遊者は50/50）、120回で1度だけピックアップを選択できます。",
@@ -293,7 +324,11 @@ const T = {
     noteBoth:"両方の限定ガチャをまとめて計画：{cerulean}は巡遊者ガチャ、{gold}はロスレコガチャへ。足りない方を{lumina}/{dust}で補います。",
     haveCur:"手持ちの{lumina}＋{dust}", haveCer:"手持ちの{cerulean}", haveGold:"手持ちの{gold}（300で1回）",
     step2:"ショップ",
-    shopNote:"カード右上の%は、購入額あたりのガチャ回数の効率です（初回ボーナス使用後の{lumina}75パック＝100%、高いほどお得）。購入可能な中で効率の良い3分の1が緑、悪い3分の1が赤。1回＝{lumina}/{dust}300（どちらのガチャでも可）、{cerulean}1枚（巡遊者ガチャ）、{gold}300（ロスレコガチャ）。使用済みの初回ボーナスにチェックを入れ、上限のある商品は購入済み数を入力してください。",
+    shopNote:"カード右上の%は、購入額あたりのガチャ回数の効率です（App Store価格・初回ボーナス使用後の{lumina}75パック＝100%、高いほどお得）。購入可能な中で効率の良い3分の1が緑、悪い3分の1が赤。1回＝{lumina}/{dust}300（どちらのガチャでも可）、{cerulean}1枚（巡遊者ガチャ）、{gold}300（ロスレコガチャ）。使用済みの初回ボーナスにチェックを入れ、上限のある商品は購入済み数を入力してください。",
+    storeCenter:"Yostarチャージセンター（5%オフ）", storeApp:"App Store",
+    storeNoteCenter:"公式ウェブストアの税抜価格。Yostarアカウントと連携したゲームアカウントが必要です。", storeNoteApp:"米国App Storeの税抜価格。", storeNoteLocal:"App Storeの価格です。Yostarチャージセンターは約5%安いですが、US$価格のみ確認済みです。使うには通貨をUSDに切り替えてください。",
+    catOnce:"1回限定パック", perAccount:"アカウントごと", centerOnly:"チャージセンター限定。5%オフの対象外です。",
+    ascentNote:"{lumina}300を即時獲得、その後30日間は毎日スタミナ系アイテム。毎日の{dust}はありません。最大210日まで重複可。", ascentOther:"スタミナ系アイテム",
     catTopup:"チャージパック", catPass:"パス", catBundle:"イベントセール",
     perPull:"{p}/回", noTicket:"{t}なし", limitedTicket:"限定チケット", pullsEq:"＝{n}回分",
     firstTag:"初回2倍", afterFirst:"2回目以降", usedBonus:"初回ボーナス使用済み",
@@ -316,6 +351,9 @@ const T = {
     footSummary:"出典と注意事項", srcHead:"出典", assumeHead:"前提", leftHead:"対象外：ガチャ価値が不明",
     thItem:"商品", thPrice:"価格", thWhy:"理由",
     src:[
+      ["チャージセンターの価格・商品・上限","https://payment.yo-star.com/product?id=csq6jqdtmqrbegpjlhog","公式ストア、2026-12-23確認（Yostarログインが必要）"],
+      ["Everbright Wishes: Ascentの内容","https://stellasora.global/news/2596","公式お知らせ（Ver.1.6）"],
+      ["チャージセンター限定パック","https://stellasora.global/news/4963","公式お知らせ（Ver.2.0）：常設、割引対象外"],
       ["チャージパック、ボーナス、月間パス","https://stellasora.miraheze.org/wiki/Shop","有志Wikiのショップページ（2026-10-20更新）"],
       ["イベントセールの内容と上限","https://stellasora.miraheze.org/wiki/Shop/history","Wikiのショップ履歴（2025年12月〜2026年9月で変化なし）"],
       ["事業支援（バトルパス）の報酬","https://stellasora.miraheze.org/wiki/Startup_Grant","Wiki、全50段階の表（2026-05-03更新）"],
@@ -325,23 +363,26 @@ const T = {
     ],
     assume:[
       "{lumina}は{dust}と1:1（300で1回）として計算。グローバル版の公式な交換レートは見つかっていません。",
-      "{lumina}490のパックはUS$5.99（Wiki）。US$4.99とする販売サイトもあります。1,015のパックを1,050とするサイトもあります。",
-      "Ver.2.3のイベントセールは通常の8セットが通常価格で並ぶと仮定。お知らせに名前はありますが価格はありません。",
+      "Top-up Disc Setは確認に使ったアカウントで売り切れだったため、Top-up Ticket Setと同じUS$11.39と仮定しています。",
+      "Departureのチケットセットとレコードセットも売り切れでした。US$9.99は他国のApp Store価格からの推定で、チャージセンターではその5%引きとしています。{elite}のチャージセンター価格も同様の推定です。",
+      "イベントセール8セットの価格と上限はストアで確認済みです。内容が明記されているのはチケット10枚とレコード3,000のセットのみで、他はWikiの通常内容です。",
       "デラックス選択ボックス、{silver}、{sprout}、育成素材は限定ガチャの回数に含めません。",
-      "価格は選んだ通貨の国のApp Store価格です。Yostar公式チャージセンターは少し安いとされ、Google PlayやSteamは異なる場合があります。",
+      "税は含まず、お住まいの地域によって異なります。Google PlayやSteamの価格は異なる場合があります。",
     ],
     unpriced:[
-      ["新人ギフト：ウェルカムパック、巡遊者選択、{cerulean}セット、{gold}セット、{sprout}セット","US$0.99〜9.99、各1回","グローバル版の内容を載せた資料がありません（日本版の新人パックは限定チケット10枚）。"],
-      ["月間{cerulean}セット／{gold}セット","US$17.99、月1回","グローバル版の内容は未公開（日本版の月間パックはチケット10枚＋結晶1,200）。"],
-      ["Ver.2.3の新セット（Festive Night、Tyrant's Appearance、Record Crescendo、Emblems Bloom、Snowish Supernova）","未公開","今バージョンの新商品で、価格も内容もまだ出ていません。"],
-      ["巡遊者育成バンドル、週間巡遊者育成パック、ロスレコ調律バンドル","US$5.99〜11.99","育成素材のみでガチャ価値なし。"],
+      ["Celebration Deal Set（Festive Night）","US$3.99（チャージセンター3.79）、1回","ストアの説明は「各種素材」のみです。"],
+      ["Special Skin Set（Festive Night）","US$6.99（チャージセンター6.64）、1回","衣装とBrick of Dreamsのみで、ガチャ価値なし。"],
+      ["Record Crescendo、Emblems Bloom、Snowish Supernovaの各セット","掲載なし","Ver.2.3のお知らせにありますが、2026-12-23時点のチャージセンターにはありません。"],
+      ["Wishing: Cerulean Ticket Set / Gold Disc Set","US$17.99（チャージセンター17.09）、月1回","{lumina}とチケットまたはレコード入りですが、数量の記載がありません（日本版の月間パックはチケット10枚＋結晶1,200）。"],
+      ["Departure: Welcome Pack、Trekker Choice Pack、Sprout Ticket Set","US$0.99、4.99、8.99、各1回","説明は「各種素材」のみで、限定ガチャ分の記載はありません。"],
+      ["巡遊者育成バンドル、週間巡遊者育成パック、週間ロスレコ調律パック","US$11.99、5.99、5.99","育成素材のみでガチャ価値なし。"],
     ],
     disclaimer:"非公式のファンツールで、Yostarとは関係ありません。アイテムアイコンの権利はYostarに帰属し、ステラソラ有志Wikiから使用しています。入力内容はこのブラウザ内にのみ保存されます。",
   },
   ko:{
     docTitle:"스텔라 소라 뽑기 단가 플래너 (글로벌)", title:"스텔라 소라 뽑기 단가 플래너", tag:"글로벌",
     language:"언어", currency:"통화",
-    noLocalPrice:"{cur} App Store 가격을 찾지 못한 상품: {list}. 상점과 플랜에서 제외했습니다.", inferredPrice:"{cur}의 {list} 가격은 같은 US$ 가격의 다른 Yostar 게임(명일방주)에서 추정했습니다.", localPrices:"{cur} 가격", storeDesc:"App Store ({store}) 목록, 2026-12-21 확인",
+    noLocalPrice:"{cur} App Store 가격을 찾지 못한 상품: {list}. 상점과 플랜에서 제외했습니다.", inferredPrice:"{cur}의 {list} 가격은 같은 US$ 가격의 다른 Yostar 게임(명일방주)에서 추정했습니다.", localPrices:"{cur} 가격", storeDesc:"App Store ({store}) 목록, 2026-12-21/23 확인",
     asof:"가격 확인일: {date}. 글로벌 서버 전용.",
     step1:"어떤 배너를 뽑나요?", bannerTrekker:"한정 여행가", bannerDisc:"한정 레코드", bannerBoth:"둘 다",
     noteTrekker:"{cerulean} 1장이 1회입니다. {gold}와 상시 티켓은 포함하지 않습니다. 천장은 160회(픽업 여행가 50/50)이며, 배너마다 한 번 120회에 픽업을 선택할 수 있습니다.",
@@ -349,7 +390,11 @@ const T = {
     noteBoth:"두 한정 배너를 함께 계획합니다. {cerulean}은 여행가 배너, {gold}는 레코드 배너에 쓰고, 부족한 쪽은 {lumina}/{dust}로 채웁니다.",
     haveCur:"보유 {lumina} + {dust}", haveCer:"보유 {cerulean}", haveGold:"보유 {gold} (300 = 1회)",
     step2:"상점",
-    shopNote:"카드 오른쪽 위 %는 지출 대비 뽑기 효율입니다(첫 구매 보너스를 쓴 뒤의 {lumina} 75 팩 = 100%, 높을수록 이득). 아직 살 수 있는 것 중 효율이 가장 좋은 3분의 1이 초록, 가장 나쁜 3분의 1이 빨강입니다. 1회 = {lumina}/{dust} 300(어느 배너든 가능), {cerulean} 1장(여행가 배너), {gold} 300(레코드 배너). 이미 쓴 첫 구매 보너스는 체크하고, 구매 제한이 있는 상품은 이미 산 개수를 입력하세요.",
+    shopNote:"카드 오른쪽 위 %는 지출 대비 뽑기 효율입니다(App Store 가격, 첫 구매 보너스를 쓴 뒤의 {lumina} 75 팩 = 100%, 높을수록 이득). 아직 살 수 있는 것 중 효율이 가장 좋은 3분의 1이 초록, 가장 나쁜 3분의 1이 빨강입니다. 1회 = {lumina}/{dust} 300(어느 배너든 가능), {cerulean} 1장(여행가 배너), {gold} 300(레코드 배너). 이미 쓴 첫 구매 보너스는 체크하고, 구매 제한이 있는 상품은 이미 산 개수를 입력하세요.",
+    storeCenter:"Yostar 충전 센터 (5% 할인)", storeApp:"App Store",
+    storeNoteCenter:"공식 웹 상점의 세전 가격입니다. Yostar 계정에 연동된 게임 계정이 필요합니다.", storeNoteApp:"미국 App Store의 세전 가격입니다.", storeNoteLocal:"App Store 가격입니다. Yostar 충전 센터가 약 5% 저렴하지만 US$ 가격만 확인했습니다. 사용하려면 통화를 USD로 바꾸세요.",
+    catOnce:"1회 한정 팩", perAccount:"계정당", centerOnly:"충전 센터 전용이며 5% 할인이 적용되지 않습니다.",
+    ascentNote:"즉시 {lumina} 300개, 이후 30일간 매일 행동력 아이템을 받습니다. 매일 주는 {dust}은 없습니다. 최대 210일까지 누적됩니다.", ascentOther:"행동력 아이템",
     catTopup:"충전 팩", catPass:"패스", catBundle:"이벤트 세일 번들",
     perPull:"{p}/회", noTicket:"{t} 없음", limitedTicket:"한정 티켓", pullsEq:"= {n}회",
     firstTag:"첫 구매 2배", afterFirst:"첫 구매 이후", usedBonus:"이 보너스를 이미 사용함",
@@ -372,6 +417,9 @@ const T = {
     footSummary:"출처와 주의 사항", srcHead:"출처", assumeHead:"가정", leftHead:"제외: 뽑기 가치 불명",
     thItem:"상품", thPrice:"가격", thWhy:"이유",
     src:[
+      ["충전 센터 가격, 상품, 한도","https://payment.yo-star.com/product?id=csq6jqdtmqrbegpjlhog","공식 상점, 2026-12-23 확인 (Yostar 로그인 필요)"],
+      ["Everbright Wishes: Ascent 구성","https://stellasora.global/news/2596","공식 공지 (1.6 버전)"],
+      ["충전 센터 전용 팩","https://stellasora.global/news/4963","공식 공지 (2.0 버전): 상시 판매, 할인 제외"],
       ["충전 팩, 보너스, 월정액 패스","https://stellasora.miraheze.org/wiki/Shop","커뮤니티 위키 상점 문서 (2026-10-20 수정)"],
       ["이벤트 세일 번들 구성과 한도","https://stellasora.miraheze.org/wiki/Shop/history","위키 상점 기록 (2025년 12월~2026년 9월 동일)"],
       ["창업 지원 패스 보상","https://stellasora.miraheze.org/wiki/Startup_Grant","위키 50단계 표 (2026-05-03 수정)"],
@@ -381,23 +429,26 @@ const T = {
     ],
     assume:[
       "{lumina}은 {dust}과 1:1(300에 1회)로 계산합니다. 글로벌 서버의 공식 교환 비율은 찾지 못했습니다.",
-      "{lumina} 490 팩은 US$5.99(위키)입니다. US$4.99로 표기한 판매처도 있습니다. 1,015 팩을 1,050으로 표기한 곳도 있습니다.",
-      "2.3 이벤트 세일에는 기본 번들 8종이 평소 가격으로 나온다고 가정합니다. 공지에 이름은 있지만 가격은 없습니다.",
+      "Top-up Disc Set은 확인에 쓴 계정에서 품절이라 Top-up Ticket Set과 같은 US$11.39로 가정했습니다.",
+      "Departure 티켓 세트와 디스크 세트도 품절이었습니다. US$9.99는 다른 나라 App Store 가격에서 추정했고, 충전 센터에서는 5% 할인으로 계산했습니다. {elite}의 충전 센터 가격도 같은 방식으로 추정했습니다.",
+      "이벤트 세일 번들 8종의 가격과 한도는 상점에서 확인했습니다. 구성이 적힌 것은 티켓 10장과 디스크 3,000개 세트뿐이며, 나머지는 위키의 평소 구성입니다.",
       "디럭스 선택 상자, {silver}, {sprout}, 육성 재료는 한정 배너 뽑기로 계산하지 않습니다.",
-      "가격은 선택한 통화 국가의 App Store 가격입니다. Yostar 충전 센터가 조금 싸다고 하며, Google Play와 Steam은 다를 수 있습니다.",
+      "세금은 포함되지 않으며 지역에 따라 다릅니다. Google Play와 Steam 가격은 다를 수 있습니다.",
     ],
     unpriced:[
-      ["신규 선물: 웰컴 팩, 여행가 선택, {cerulean} 세트, {gold} 세트, {sprout} 세트","US$0.99~9.99, 각 1회","글로벌 구성을 밝힌 자료가 없습니다(일본 서버 신규 팩은 한정 티켓 10장)."],
-      ["월간 {cerulean} 세트 / {gold} 세트","US$17.99, 월 1회","글로벌 구성 미공개(일본 서버 월간 팩은 티켓 10장 + 결정 1,200)."],
-      ["2.3 버전 신규 번들(Festive Night, Tyrant's Appearance, Record Crescendo, Emblems Bloom, Snowish Supernova)","미공개","이번 버전 신상품으로 가격과 구성이 아직 나오지 않았습니다."],
-      ["여행가 육성 번들, 주간 여행가 육성 팩, 레코드 튜닝 번들","US$5.99~11.99","육성 재료만 있고 뽑기 가치는 없습니다."],
+      ["Celebration Deal Set (Festive Night)","US$3.99 (충전 센터 3.79), 1회","상점 설명은 \"각종 재료\"뿐입니다."],
+      ["Special Skin Set (Festive Night)","US$6.99 (충전 센터 6.64), 1회","의상과 Brick of Dreams만 있고 뽑기 가치는 없습니다."],
+      ["Record Crescendo, Emblems Bloom, Snowish Supernova 번들","목록에 없음","2.3 공지에는 있지만 2026-12-23 충전 센터에는 없었습니다."],
+      ["Wishing: Cerulean Ticket Set / Gold Disc Set","US$17.99 (충전 센터 17.09), 월 1회","{lumina}과 티켓 또는 디스크가 들어 있지만 수량 표기가 없습니다(일본 서버 월간 팩은 티켓 10장 + 결정 1,200)."],
+      ["Departure: Welcome Pack, Trekker Choice Pack, Sprout Ticket Set","US$0.99, 4.99, 8.99, 각 1회","설명은 \"각종 재료\"뿐이며 한정 배너 뽑기 표기는 없습니다."],
+      ["여행가 육성 번들, 주간 여행가 육성 팩, 주간 디스크 튜닝 팩","US$11.99, 5.99, 5.99","육성 재료만 있고 뽑기 가치는 없습니다."],
     ],
     disclaimer:"비공식 팬 도구이며 Yostar와 관계가 없습니다. 아이템 아이콘의 권리는 Yostar에 있으며 스텔라 소라 커뮤니티 위키에서 가져왔습니다. 입력한 내용은 이 브라우저에만 저장됩니다.",
   },
   "zh-TW":{
     docTitle:"Stella Sora 抽卡單價計算器（國際服）", title:"Stella Sora 抽卡單價計算器", tag:"國際服",
     language:"語言", currency:"貨幣",
-    noLocalPrice:"找不到{cur}的App Store價格：{list}。已從商店與方案中排除。", inferredPrice:"{cur}在{list}的價格取自同一美元價位的另一款Yostar遊戲（明日方舟），並非本遊戲自己的列表。", localPrices:"{cur}價格", storeDesc:"App Store（{store}）列表，2026-12-21查閱",
+    noLocalPrice:"找不到{cur}的App Store價格：{list}。已從商店與方案中排除。", inferredPrice:"{cur}在{list}的價格取自同一美元價位的另一款Yostar遊戲（明日方舟），並非本遊戲自己的列表。", localPrices:"{cur}價格", storeDesc:"App Store（{store}）列表，2026-12-21/23查閱",
     asof:"價格確認日期：{date}。僅限國際服。",
     step1:"要抽哪個卡池？", bannerTrekker:"限定旅人", bannerDisc:"限定唱片", bannerBoth:"兩者",
     noteTrekker:"{cerulean}一張抽一次；{gold}與常駐券不計入。保底為160抽（UP旅人50/50），每期卡池可在120抽時自選一次UP角色。",
@@ -405,7 +456,11 @@ const T = {
     noteBoth:"同時規劃兩個限定卡池：{cerulean}用在旅人池，{gold}用在唱片池，不足的一方由{lumina}/{dust}補上。",
     haveCur:"持有的{lumina}＋{dust}", haveCer:"持有的{cerulean}", haveGold:"持有的{gold}（300＝1抽）",
     step2:"商店",
-    shopNote:"卡片右上角的%為抽數相對花費的效率（首儲加贈用過後的{lumina}75儲值包＝100%，越高越划算）。在還能購買的項目中，效率最好的三分之一為綠色，最差的三分之一為紅色。1抽＝{lumina}/{dust}300（兩個卡池皆可）、{cerulean}1張（旅人池）或{gold}300（唱片池）。已用過的首儲加贈請打勾，有限購的項目請填已購數量。",
+    shopNote:"卡片右上角的%為抽數相對花費的效率（以App Store價格、首儲加贈用過後的{lumina}75儲值包＝100%，越高越划算）。在還能購買的項目中，效率最好的三分之一為綠色，最差的三分之一為紅色。1抽＝{lumina}/{dust}300（兩個卡池皆可）、{cerulean}1張（旅人池）或{gold}300（唱片池）。已用過的首儲加贈請打勾，有限購的項目請填已購數量。",
+    storeCenter:"Yostar儲值中心（95折）", storeApp:"App Store",
+    storeNoteCenter:"官方網頁商店的未稅價格。遊戲帳號須綁定Yostar帳號。", storeNoteApp:"美國App Store的未稅價格。", storeNoteLocal:"此為App Store價格。Yostar儲值中心約便宜5%，但只核對過US$價格；要使用請將貨幣切換為USD。",
+    catOnce:"限購一次禮包", perAccount:"每個帳號", centerOnly:"儲值中心限定，不適用95折。",
+    ascentNote:"立即獲得{lumina}300，之後30天每天領取體力道具，沒有每日{dust}。最多可疊加至210天。", ascentOther:"體力道具",
     catTopup:"儲值包", catPass:"通行證", catBundle:"活動特賣禮包",
     perPull:"{p}/抽", noTicket:"無{t}", limitedTicket:"限定券", pullsEq:"＝{n}抽",
     firstTag:"首儲雙倍", afterFirst:"首儲之後", usedBonus:"已用過此加贈",
@@ -428,6 +483,9 @@ const T = {
     footSummary:"資料來源與注意事項", srcHead:"資料來源", assumeHead:"假設", leftHead:"未計入：抽卡價值不明",
     thItem:"項目", thPrice:"價格", thWhy:"原因",
     src:[
+      ["儲值中心價格、商品與限購","https://payment.yo-star.com/product?id=csq6jqdtmqrbegpjlhog","官方商店，2026-12-23確認（需登入Yostar）"],
+      ["Everbright Wishes: Ascent內容","https://stellasora.global/news/2596","官方公告（1.6版本）"],
+      ["儲值中心限定禮包","https://stellasora.global/news/4963","官方公告（2.0版本）：常駐、不適用折扣"],
       ["儲值包、加贈、月卡","https://stellasora.miraheze.org/wiki/Shop","社群維基商店頁（2026-10-20編輯）"],
       ["活動特賣禮包內容與限購","https://stellasora.miraheze.org/wiki/Shop/history","維基商店歷史（2025年12月至2026年9月未變）"],
       ["創業補助（戰鬥通行證）獎勵","https://stellasora.miraheze.org/wiki/Startup_Grant","維基50級表（2026-05-03編輯）"],
@@ -437,23 +495,26 @@ const T = {
     ],
     assume:[
       "{lumina}以1:1換算為{dust}（300一抽）。未找到國際服官方的兌換比例。",
-      "{lumina}490的儲值包為US$5.99（維基）；有一家代儲網站標US$4.99，也有網站把1,015的包標為1,050。",
-      "假設2.3活動特賣照常上架8種基本禮包、價格不變；公告列出名稱但沒有價格。",
+      "Top-up Disc Set在核對用的帳號上已售完，因此假設與Top-up Ticket Set同為US$11.39。",
+      "Departure的禮券組與閃碟組同樣已售完；US$9.99由其他國家的App Store價格推算，儲值中心再減5%。{elite}的儲值中心價格也是同樣推算。",
+      "活動特賣8種禮包的價格與限購已由商店確認。商店只標明10張券與3,000閃碟兩種的內容，其餘採用維基的一般內容。",
       "豪華自選箱、{silver}、{sprout}與養成素材不計入限定池抽數。",
-      "價格為所選貨幣地區的App Store價格。Yostar官方儲值中心據說稍便宜，Google Play與Steam可能不同。",
+      "價格未含稅，稅額依所在地而定。Google Play與Steam的價格可能不同。",
     ],
     unpriced:[
-      ["新手禮包：歡迎禮包、旅人自選、{cerulean}組、{gold}組、{sprout}組","US$0.99–9.99，各限1次","沒有資料列出國際服內容（日服新手包為限定券10張）。"],
-      ["每月{cerulean}組／{gold}組","US$17.99，每月1次","國際服內容未公開（日服月包為券10張＋結晶1,200）。"],
-      ["2.3版本新禮包（Festive Night、Tyrant's Appearance、Record Crescendo、Emblems Bloom、Snowish Supernova）","未公開","本版本新品，價格與內容尚未公布。"],
-      ["旅人養成禮包、每週旅人養成包、唱片調校禮包","US$5.99–11.99","只有養成素材，沒有抽卡價值。"],
+      ["Celebration Deal Set（Festive Night）","US$3.99（儲值中心3.79），限1次","商店只寫「各種素材」。"],
+      ["Special Skin Set（Festive Night）","US$6.99（儲值中心6.64），限1次","只有服裝與Brick of Dreams，沒有抽卡價值。"],
+      ["Record Crescendo、Emblems Bloom、Snowish Supernova禮包","未上架","2.3公告有列出，但2026-12-23的儲值中心沒有。"],
+      ["Wishing: Cerulean Ticket Set / Gold Disc Set","US$17.99（儲值中心17.09），每月1次","含{lumina}與券或閃碟，但商店未標數量（日服月包為券10張＋結晶1,200）。"],
+      ["Departure: Welcome Pack、Trekker Choice Pack、Sprout Ticket Set","US$0.99、4.99、8.99，各限1次","商店只寫「各種素材」，沒有標示限定池抽數。"],
+      ["旅人養成禮包、每週旅人養成包、每週唱片調校包","US$11.99、5.99、5.99","只有養成素材，沒有抽卡價值。"],
     ],
     disclaimer:"非官方粉絲工具，與Yostar無關。道具圖示版權屬於Yostar，取自Stella Sora社群維基。你輸入的資料只會存在這個瀏覽器。",
   },
   "zh-CN":{
     docTitle:"Stella Sora 抽卡单价计算器（国际服）", title:"Stella Sora 抽卡单价计算器", tag:"国际服",
     language:"语言", currency:"货币",
-    noLocalPrice:"找不到{cur}的App Store价格：{list}。已从商店和方案中排除。", inferredPrice:"{cur}在{list}的价格取自同一美元价位的另一款Yostar游戏（明日方舟），并非本游戏自己的列表。", localPrices:"{cur}价格", storeDesc:"App Store（{store}）列表，2026-12-21查阅",
+    noLocalPrice:"找不到{cur}的App Store价格：{list}。已从商店和方案中排除。", inferredPrice:"{cur}在{list}的价格取自同一美元价位的另一款Yostar游戏（明日方舟），并非本游戏自己的列表。", localPrices:"{cur}价格", storeDesc:"App Store（{store}）列表，2026-12-21/23查阅",
     asof:"价格核对日期：{date}。仅限国际服。",
     step1:"要抽哪个卡池？", bannerTrekker:"限定旅人", bannerDisc:"限定秘纹", bannerBoth:"两者",
     noteTrekker:"{cerulean}一张抽一次；{gold}和常驻券不计入。保底为160抽（UP旅人50/50），每期卡池可在120抽时自选一次UP角色。",
@@ -461,7 +522,11 @@ const T = {
     noteBoth:"同时规划两个限定卡池：{cerulean}用在旅人池，{gold}用在秘纹池，不足的一方由{lumina}/{dust}补上。",
     haveCur:"持有的{lumina}＋{dust}", haveCer:"持有的{cerulean}", haveGold:"持有的{gold}（300＝1抽）",
     step2:"商店",
-    shopNote:"卡片右上角的%为抽数相对花费的效率（首充赠送用过后的{lumina}75充值包＝100%，越高越划算）。在还能购买的项目中，效率最好的三分之一为绿色，最差的三分之一为红色。1抽＝{lumina}/{dust}300（两个卡池都可用）、{cerulean}1张（旅人池）或{gold}300（秘纹池）。已用过的首充赠送请打勾，有限购的项目请填已购数量。",
+    shopNote:"卡片右上角的%为抽数相对花费的效率（以App Store价格、首充赠送用过后的{lumina}75充值包＝100%，越高越划算）。在还能购买的项目中，效率最好的三分之一为绿色，最差的三分之一为红色。1抽＝{lumina}/{dust}300（两个卡池都可用）、{cerulean}1张（旅人池）或{gold}300（秘纹池）。已用过的首充赠送请打勾，有限购的项目请填已购数量。",
+    storeCenter:"Yostar充值中心（95折）", storeApp:"App Store",
+    storeNoteCenter:"官方网页商店的未税价格。游戏账号须绑定Yostar账号。", storeNoteApp:"美国App Store的未税价格。", storeNoteLocal:"此为App Store价格。Yostar充值中心约便宜5%，但只核对过US$价格；要使用请把货币切换为USD。",
+    catOnce:"限购一次礼包", perAccount:"每个账号", centerOnly:"充值中心限定，不享受95折。",
+    ascentNote:"立即获得{lumina}300，之后30天每天领取体力道具，没有每日{dust}。最多可叠加至210天。", ascentOther:"体力道具",
     catTopup:"充值包", catPass:"通行证", catBundle:"活动特卖礼包",
     perPull:"{p}/抽", noTicket:"无{t}", limitedTicket:"限定券", pullsEq:"＝{n}抽",
     firstTag:"首充双倍", afterFirst:"首充之后", usedBonus:"已用过此赠送",
@@ -484,6 +549,9 @@ const T = {
     footSummary:"数据来源与注意事项", srcHead:"数据来源", assumeHead:"假设", leftHead:"未计入：抽卡价值不明",
     thItem:"项目", thPrice:"价格", thWhy:"原因",
     src:[
+      ["充值中心价格、商品与限购","https://payment.yo-star.com/product?id=csq6jqdtmqrbegpjlhog","官方商店，2026-12-23核对（需登录Yostar）"],
+      ["Everbright Wishes: Ascent内容","https://stellasora.global/news/2596","官方公告（1.6版本）"],
+      ["充值中心限定礼包","https://stellasora.global/news/4963","官方公告（2.0版本）：常驻、不享受折扣"],
       ["充值包、赠送、月卡","https://stellasora.miraheze.org/wiki/Shop","社区维基商店页（2026-10-20编辑）"],
       ["活动特卖礼包内容与限购","https://stellasora.miraheze.org/wiki/Shop/history","维基商店历史（2025年12月至2026年9月未变）"],
       ["创业补助（战斗通行证）奖励","https://stellasora.miraheze.org/wiki/Startup_Grant","维基50级表（2026-05-03编辑）"],
@@ -493,23 +561,26 @@ const T = {
     ],
     assume:[
       "{lumina}按1:1换算为{dust}（300一抽）。没有找到国际服官方的兑换比例。",
-      "{lumina}490的充值包为US$5.99（维基）；有一家代充网站标US$4.99，也有网站把1,015的包标为1,050。",
-      "假设2.3活动特卖照常上架8种基础礼包、价格不变；公告列出了名称但没有价格。",
+      "Top-up Disc Set在核对用的账号上已售罄，因此假设与Top-up Ticket Set同为US$11.39。",
+      "Departure的礼券组与闪碟组同样已售罄；US$9.99由其他国家的App Store价格推算，充值中心再减5%。{elite}的充值中心价格也是同样推算。",
+      "活动特卖8种礼包的价格与限购已由商店确认。商店只标明10张券与3,000闪碟两种的内容，其余采用维基的一般内容。",
       "豪华自选箱、{silver}、{sprout}和养成材料不计入限定池抽数。",
-      "价格为所选货币地区的App Store价格。Yostar官方充值中心据说略便宜，Google Play和Steam可能不同。",
+      "价格未含税，税额取决于所在地。Google Play和Steam的价格可能不同。",
     ],
     unpriced:[
-      ["新手礼包：欢迎礼包、旅人自选、{cerulean}组、{gold}组、{sprout}组","US$0.99–9.99，各限1次","没有资料列出国际服内容（日服新手包为限定券10张）。"],
-      ["每月{cerulean}组／{gold}组","US$17.99，每月1次","国际服内容未公开（日服月包为券10张＋结晶1,200）。"],
-      ["2.3版本新礼包（Festive Night、Tyrant's Appearance、Record Crescendo、Emblems Bloom、Snowish Supernova）","未公开","本版本新品，价格和内容尚未公布。"],
-      ["旅人养成礼包、每周旅人养成包、秘纹调校礼包","US$5.99–11.99","只有养成材料，没有抽卡价值。"],
+      ["Celebration Deal Set（Festive Night）","US$3.99（充值中心3.79），限1次","商店只写了“各种材料”。"],
+      ["Special Skin Set（Festive Night）","US$6.99（充值中心6.64），限1次","只有服装和Brick of Dreams，没有抽卡价值。"],
+      ["Record Crescendo、Emblems Bloom、Snowish Supernova礼包","未上架","2.3公告有列出，但2026-12-23的充值中心没有。"],
+      ["Wishing: Cerulean Ticket Set / Gold Disc Set","US$17.99（充值中心17.09），每月1次","含{lumina}与券或闪碟，但商店未标数量（日服月包为券10张＋结晶1,200）。"],
+      ["Departure: Welcome Pack、Trekker Choice Pack、Sprout Ticket Set","US$0.99、4.99、8.99，各限1次","商店只写了“各种材料”，没有标示限定池抽数。"],
+      ["旅人养成礼包、每周旅人养成包、每周秘纹调校包","US$11.99、5.99、5.99","只有养成材料，没有抽卡价值。"],
     ],
     disclaimer:"非官方粉丝工具，与Yostar无关。道具图标版权归Yostar所有，取自Stella Sora社区维基。你输入的数据只保存在这个浏览器里。",
   },
 };
 
 const STORE_KEY = "stella-sora-pull-planner-v2";
-const state = {lang:null, currency:null, banner:"trekker", mode:"pulls", goal:{trekker:160, disc:120, budget:{}}, have:{cur:0, cer:0, gold:0}, firstUsed:{}, bought:{}, monthlyLeft:0, custom:{}};
+const state = {lang:null, currency:null, store:"center", banner:"trekker", mode:"pulls", goal:{trekker:160, disc:120, budget:{}}, have:{cur:0, cer:0, gold:0}, firstUsed:{}, bought:{}, monthlyLeft:0, ascentLeft:0, custom:{}};
 
 const $ = id => document.getElementById(id);
 const num = el => Math.max(0, Math.floor(Number(el.value) || 0));
@@ -519,7 +590,8 @@ const t = (key, vars = {}) => fillNames(T[state.lang]?.[key] ?? T.en[key], vars)
 const tList = key => (T[state.lang]?.[key] ?? T.en[key]).map(entry => Array.isArray(entry) ? entry.map(cell => fillNames(cell)) : fillNames(entry));
 const nm = key => NAMES[state.lang]?.[key] ?? NAMES.en[key];
 const cur = () => CURRENCIES[state.currency];
-const priceOf = usd => cur().prices[usd];
+const onTopupCenter = () => state.store === "center" && state.currency === "USD";
+const priceOf = usd => (onTopupCenter() ? TOPUP_CENTER : cur().prices)[usd];
 const money = minor => {
   const digits = cur().whole ? 0 : 2;
   return cur().symbol + (minor / 100).toLocaleString(state.lang, {minimumFractionDigits:digits, maximumFractionDigits:digits});
@@ -554,7 +626,7 @@ function load(){
 function save(){ localStorage.setItem(STORE_KEY, JSON.stringify(state)); }
 
 const budget = () => state.goal.budget[state.currency] ?? defaultBudget();
-const defaultBudget = () => priceOf("99.99") ?? Math.max(...Object.values(cur().prices));
+const defaultBudget = () => cur().prices["99.99"] ?? Math.max(...Object.values(cur().prices));
 
 const wantT = () => state.banner !== "disc";
 const wantD = () => state.banner !== "trekker";
@@ -569,8 +641,9 @@ function vectorOf(contents){
 const usableTickets = v => (wantT() ? v.c : 0) + (wantD() ? v.g : 0);
 const usablePulls = v => v.u / PULL_UNITS + usableTickets(v);
 
-function monthlyMaxBuys(){
-  const left = state.monthlyLeft;
+const PASS_DAYS_LEFT = {monthly:"monthlyLeft", ascent:"ascentLeft"};
+function passMaxBuys(id){
+  const left = state[PASS_DAYS_LEFT[id]];
   return left > MONTHLY_REBUY_MAX_LEFT ? 0 : Math.floor((MONTHLY_REBUY_MAX_LEFT - left) / MONTHLY_DAYS) + 1;
 }
 
@@ -586,12 +659,16 @@ function offers(){
     list.push({...common, id:tp.id+"r", tag:state.firstUsed[tp.id] ? "" : "afterFirst", contents:{lumina:tp.base+tp.repeat}, max:Infinity});
   }
   for (const p of PASSES) {
-    const max = p.id === "monthly" ? monthlyMaxBuys() : Math.max(0, p.limit - (state.bought[p.id] || 0));
+    const max = PASS_DAYS_LEFT[p.id] ? passMaxBuys(p.id) : Math.max(0, p.limit - (state.bought[p.id] || 0));
     list.push({...p, group:"pass", price:priceOf(p.usd), max});
   }
   for (const b of BUNDLES) {
     if (new Date() > b.ends) continue;
     list.push({...b, group:"bundle", price:priceOf(b.usd), max:Math.max(0, b.limit - (state.bought[b.id] || 0))});
+  }
+  for (const b of ONCE_PACKS) {
+    if (b.centerPrice && !onTopupCenter()) continue;
+    list.push({...b, group:"once", price:b.centerPrice ?? priceOf(b.usd), max:Math.max(0, b.limit - (state.bought[b.id] || 0))});
   }
   return list.filter(o => o.price != null).map(o => ({...o, ...vectorOf(o.contents)}));
 }
@@ -599,7 +676,7 @@ function offers(){
 const perPull = o => usablePulls(o) > 0 ? o.price / usablePulls(o) : Infinity;
 
 const BASELINE_TOPUP = TOPUPS[0];
-const baselinePerPull = () => priceOf(BASELINE_TOPUP.usd) / ((BASELINE_TOPUP.base + BASELINE_TOPUP.repeat) / PULL);
+const baselinePerPull = () => cur().prices[BASELINE_TOPUP.usd] / ((BASELINE_TOPUP.base + BASELINE_TOPUP.repeat) / PULL);
 const relativeValue = costPerPull => `${fmt(baselinePerPull() / costPerPull * 100)}%`;
 
 function pieces(items, limitFor){
@@ -730,17 +807,22 @@ const ticketLabel = () => ({trekker:nm("cerulean"), disc:nm("gold"), both:t("lim
 const saleEndText = d => d.toLocaleString(state.lang, {month:"short", day:"numeric", hour:"2-digit", minute:"2-digit"});
 const smallInput = (attrs, value, width) => `<input type="number" ${attrs} min="0" value="${value}" style="width:${width}px;padding:3px 6px">`;
 
+const priceHtml = o => `<div class="price">${money(o.price)}${o.usd && onTopupCenter() ? `<s>${money(cur().prices[o.usd])}</s>` : ""}</div>`;
+
 let ROUTE = {};
 
 function cardExtras(o){
   const extra = [];
-  if (o.id === "monthly") extra.push(`<label class="opt">${t("daysLeft")} ${smallInput(`data-monthly max="${MONTHLY_MAX_DAYS}"`, state.monthlyLeft, 70)}</label>`);
+  const daysKey = PASS_DAYS_LEFT[o.id];
+  if (daysKey) extra.push(`<label class="opt">${t("daysLeft")} ${smallInput(`data-days-left="${daysKey}" max="${MONTHLY_MAX_DAYS}"`, state[daysKey], 70)}</label>`);
   if (o.limit != null) extra.push(`<label class="opt">${t("alreadyBought")} ${smallInput(`data-bought="${o.id}" max="${o.limit}"`, state.bought[o.id] || 0, 60)}</label>`);
   return extra.join("");
 }
 
 function cardNote(o){
   if (o.id === "monthly") return t("monthlyNote");
+  if (o.id === "ascent") return t("ascentNote");
+  if (o.centerPrice) return t("centerOnly");
   if (o.id === "elite") return t("eliteNote", {royal:money(priceOf("14.99"))});
   return "";
 }
@@ -760,7 +842,7 @@ const plannedQty = () => (state.mode === "custom" ? state.custom : ROUTE) || {};
 
 function topupOffer(tp, first){
   const contents = {lumina:tp.base + (first ? tp.first : tp.repeat)};
-  return {price:priceOf(tp.usd), contents, ...vectorOf(contents)};
+  return {usd:tp.usd, price:priceOf(tp.usd), contents, ...vectorOf(contents)};
 }
 
 function topupCard(tp, effColor){
@@ -779,7 +861,7 @@ function topupCard(tp, effColor){
         <div class="val">${t("pullsEq", {n:usablePulls(active).toFixed(1)})}</div>
         <div class="val">${t("perPull", {p:money(perPull(active))})}</div>
         <label class="opt"><input type="checkbox" data-first="${tp.id}"${used ? " checked" : ""}> ${t("usedBonus")}</label>
-        <div class="price">${money(active.price)}</div>
+        ${priceHtml(active)}
         ${custom ? stepperHtml(tp.id + "r", q) : ""}
         ${!custom && q ? `<span class="qty">×${q}</span>` : ""}
       </div>`;
@@ -797,7 +879,7 @@ function countFirstPurchaseAtBonus(qty){
 
 function renderShop(items){
   const effColor = effScale(items);
-  const groups = [["topup","catTopup"],["pass","catPass"],["bundle","catBundle"]];
+  const groups = [["topup","catTopup"],["pass","catPass"],["once","catOnce"],["bundle","catBundle"]];
   const custom = state.mode === "custom";
   $("shop").innerHTML = groups.map(([g, title]) => {
     if (g === "topup") return `<h3>${t(title)}</h3><div class="cards">${TOPUPS.filter(tp => priceOf(tp.usd) != null).map(tp => topupCard(tp, effColor)).join("")}</div>`;
@@ -819,7 +901,7 @@ function renderShop(items){
         ${capped ? `<div class="limit">${o.max <= 0 ? t("noneLeft") : t("canBuy", {n:o.max})}${o.period ? ` (${t(o.period)})` : ""}</div>` : ""}
         ${o.ends ? `<div class="limit">${t("saleUntil", {d:saleEndText(o.ends)})}</div>` : ""}
         ${cardExtras(o)}
-        <div class="price">${money(o.price)}</div>
+        ${priceHtml(o)}
         ${stepper}
         ${!custom && q ? `<span class="qty">×${q}</span>` : ""}
       </div>`;
@@ -889,6 +971,7 @@ function unpricedHere(){
   const out = [];
   for (const tp of TOPUPS) if (priceOf(tp.usd) == null) out.push(`${fmt(tp.base)} ${nm("lumina")} (${usd(tp.usd)})`);
   for (const p of PASSES) if (priceOf(p.usd) == null) out.push(`${nm(p.id)} (${usd(p.usd)})`);
+  for (const b of ONCE_PACKS) if (b.usd && priceOf(b.usd) == null) out.push(`${nm(b.id)} (${usd(b.usd)})`);
   for (const b of BUNDLES) if (new Date() <= b.ends && priceOf(b.usd) == null) out.push(`${nm(b.id)} (${usd(b.usd)})`);
   return out;
 }
@@ -929,6 +1012,9 @@ function render(){
   applyLang();
   document.querySelectorAll("#bannerSeg button").forEach(b => b.classList.toggle("on", b.dataset.banner === state.banner));
   document.querySelectorAll("#modeSeg button").forEach(b => b.classList.toggle("on", b.dataset.mode === state.mode));
+  $("storeSeg").style.display = state.currency === "USD" ? "" : "none";
+  document.querySelectorAll("#storeSeg button").forEach(b => b.classList.toggle("on", b.dataset.store === state.store));
+  $("storeNote").textContent = t(state.currency !== "USD" ? "storeNoteLocal" : state.store === "center" ? "storeNoteCenter" : "storeNoteApp");
   $("bannerNote").textContent = t({trekker:"noteTrekker", disc:"noteDisc", both:"noteBoth"}[state.banner]);
   $("haveCerWrap").style.display = wantT() ? "" : "none";
   $("haveGoldWrap").style.display = wantD() ? "" : "none";
@@ -946,7 +1032,8 @@ function render(){
 document.addEventListener("click", e => {
   const b = e.target.closest("button");
   if (!b) return;
-  if (b.dataset.banner) state.banner = b.dataset.banner;
+  if (b.dataset.store) state.store = b.dataset.store;
+  else if (b.dataset.banner) state.banner = b.dataset.banner;
   else if (b.dataset.mode) { if (b.dataset.mode === "custom" && state.mode !== "custom" && !Object.keys(state.custom).length) state.custom = {...ROUTE}; state.mode = b.dataset.mode; }
   else if (b.dataset.inc) { const it = offers().find(o => o.id === b.dataset.inc); const q = state.custom[it.id] || 0; if (q < it.max) state.custom[it.id] = q + 1; }
   else if (b.dataset.dec) {
@@ -961,7 +1048,7 @@ document.addEventListener("click", e => {
 document.addEventListener("change", e => {
   const el = e.target;
   if (el.dataset.first) { if (el.checked) state.firstUsed[el.dataset.first] = true; else delete state.firstUsed[el.dataset.first]; }
-  else if ("monthly" in el.dataset) state.monthlyLeft = Math.min(MONTHLY_MAX_DAYS, num(el));
+  else if (el.dataset.daysLeft) state[el.dataset.daysLeft] = Math.min(MONTHLY_MAX_DAYS, num(el));
   else if (el.dataset.bought) state.bought[el.dataset.bought] = num(el);
   else if (el.id === "haveCur") state.have.cur = num(el);
   else if (el.id === "haveCer") state.have.cer = num(el);
