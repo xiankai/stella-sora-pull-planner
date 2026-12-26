@@ -147,6 +147,7 @@ button.clear{border:1px solid var(--line);background:#fff;border-radius:999px;pa
   </details>
 </div>
 
+<script src="sales.js"></script>
 <script>
 const AS_OF = "2026-12-26";
 const PULL = 300;
@@ -154,7 +155,6 @@ const UNIT = 5;
 const PULL_UNITS = PULL / UNIT;
 const GOLD_PER_PULL = 300;
 const MONTHLY_DAYS = 30, MONTHLY_REBUY_MAX_LEFT = 180, MONTHLY_DAILY_DUST = 150, MONTHLY_MAX_DAYS = 210;
-const SALE_ENDS = new Date("2027-01-12T02:59:59Z");
 const BUDGET_DP_MAX_STEPS = 400000;
 
 const ICON = {lumina:"img/lumina.png", dust:"img/dust.png", cerulean:"img/cerulean.png", gold:"img/gold-disc.png", sprout:"img/sprout.png", silver:"img/silver-disc.png", monthly:"img/monthly.png", elite:"img/elite.png"};
@@ -175,16 +175,12 @@ const PASSES = [
   {id:"elite", usd:"8.99", limit:1, period:"perSeason", icons:["elite"], contents:{dust:1280, cerulean:3, gold:900, other:"eliteOther"}},
 ];
 
-const BUNDLES = [
-  {id:"celebration",  usd:"3.99",  limit:1, icons:["dust"], contents:{dust:1000, other:"celebrationOther"}},
-  {id:"ticketDeal",   usd:"14.99", limit:3, icons:["cerulean"], contents:{cerulean:10}},
-  {id:"discSpecial",  usd:"14.99", limit:3, icons:["gold"], contents:{gold:3000}},
-  {id:"ticketValue",  usd:"22.99", limit:3, icons:["cerulean","sprout"], contents:{cerulean:15, sprout:3, choiceBox:3}},
-  {id:"discValue",    usd:"22.99", limit:3, icons:["gold","silver"], contents:{gold:4500, silver:900, choiceBox:3}},
-  {id:"ticketDeluxe", usd:"32.99", limit:3, icons:["cerulean","sprout"], contents:{cerulean:20, sprout:5, choiceBox:5}},
-  {id:"discDeluxe",   usd:"32.99", limit:3, icons:["gold","silver"], contents:{gold:6000, silver:1500, choiceBox:5}},
-  {id:"heartfelt",    usd:"8.99",  limit:1, icons:["cerulean"], contents:{cerulean:5, other:"heartfeltOther"}},
-].map(b => ({...b, period:"perSale", ends:SALE_ENDS}));
+const BUNDLE_ICONS = ["cerulean", "gold", "sprout", "silver", "lumina", "dust"];
+const BUNDLES = SALES.map(b => ({
+  ...b, period:"perSale", starts:new Date(b.starts), ends:new Date(b.ends),
+  icons:BUNDLE_ICONS.filter(k => b.contents[k]).slice(0, 2),
+}));
+const isOnSale = b => new Date() >= b.starts && new Date() <= b.ends;
 
 const SETS = [
   {id:"wishTicket",   usd:"17.99", limit:1, period:"perMonth", icons:["cerulean","lumina"], contents:{cerulean:10, lumina:1200}},
@@ -229,21 +225,19 @@ const LANGS = {en:"English", ja:"日本語", ko:"한국어", "zh-TW":"繁體中�
 const NAMES = {
   en:{lumina:"Lumina", dust:"Dust", cerulean:"Cerulean Ticket", gold:"Gold Disc", sprout:"Sprout Ticket", silver:"Silver Disc", choiceBox:"Deluxe Choice Box",
     monthly:"Everbright Wishes (Stardust)", ascent:"Everbright Wishes (Ascent)", elite:"Startup Grant: Elite", royal:"Royal",
-    ticketDeal:"Ticket Deal Set", discSpecial:"Special Disc Set", ticketValue:"Ticket Value Set", discValue:"Disc Value Set",
-    ticketDeluxe:"Deluxe Ticket Set", discDeluxe:"Deluxe Disc Set", heartfelt:"Heartfelt Bundle", celebration:"Special Celebration Bundle",
     wishTicket:"Wishing: Cerulean Ticket Set", wishDisc:"Wishing: Gold Disc Set",
     startTicket:"Departure: Cerulean Ticket Set", startDisc:"Departure: Gold Disc Set", startTrekker:"Departure: Trekker Choice Bundle", startWelcome:"Departure: Welcome Pack"},
   ja:{lumina:"星ノ結晶", dust:"星ノ欠片", cerulean:"青空旅券", gold:"煌金レコード", sprout:"オアシス旅券", silver:"閃銀レコード",
     monthly:"星巡り定期券・星ノ欠片", elite:"事業支援・プレミアムコース", royal:"ミラクルコース",
-    ascent:"星巡り定期券・やる気", ticketDeal:"巡遊者ガチャパックⅠ", ticketValue:"巡遊者ガチャパックⅡ", ticketDeluxe:"巡遊者ガチャパックⅢ", discSpecial:"ロスレコガチャパックⅠ", discValue:"ロスレコガチャパックⅡ", discDeluxe:"ロスレコガチャパックⅢ", heartfelt:"ギフトパック", celebration:"冒険応援パック", wishTicket:"今月のオススメ・青空旅券パック", wishDisc:"今月のオススメ・煌金レコードパック", startTicket:"新米魔王・青空旅券パック", startDisc:"新米魔王・煌金レコードパック", startTrekker:"新米魔王・★4巡遊者セレクトパック", startWelcome:"新米魔王・冒険応援パック", choiceBox:"豪華ギフト選択箱"},
+    ascent:"星巡り定期券・やる気", wishTicket:"今月のオススメ・青空旅券パック", wishDisc:"今月のオススメ・煌金レコードパック", startTicket:"新米魔王・青空旅券パック", startDisc:"新米魔王・煌金レコードパック", startTrekker:"新米魔王・★4巡遊者セレクトパック", startWelcome:"新米魔王・冒険応援パック", choiceBox:"豪華ギフト選択箱"},
   ko:{lumina:"별의 결정", dust:"별의 파편", cerulean:"하늘 티켓", gold:"골든 디스크", sprout:"새싹 티켓", silver:"실버 디스크",
     monthly:"별의 소원 택배 - 별의 파편", elite:"창업 지원 패스: 프리미엄 지원금", royal:"럭셔리 지원금",
-    ascent:"별의 소원 택배 - 등반", ticketDeal:"스페셜 티켓 세트", ticketValue:"초특가 티켓 세트", ticketDeluxe:"럭셔리 티켓 세트", discSpecial:"스페셜 디스크 세트", discValue:"초특가 디스크 세트", discDeluxe:"럭셔리 디스크 세트", heartfelt:"선물 세트", celebration:"특혜 기념 세트", wishTicket:"별의 소원 특선·하늘 티켓 세트", wishDisc:"별의 소원 특선·골든 디스크 세트", startTicket:"여행 시작 한정·하늘 티켓 세트", startDisc:"여행 시작 한정·골든 디스크 세트", startTrekker:"여행 시작 한정·여행가 선택 세트", startWelcome:"여행 시작 한정·특별 할인 세트", choiceBox:"럭셔리 선물 선택 상자"},
+    ascent:"별의 소원 택배 - 등반", wishTicket:"별의 소원 특선·하늘 티켓 세트", wishDisc:"별의 소원 특선·골든 디스크 세트", startTicket:"여행 시작 한정·하늘 티켓 세트", startDisc:"여행 시작 한정·골든 디스크 세트", startTrekker:"여행 시작 한정·여행가 선택 세트", startWelcome:"여행 시작 한정·특별 할인 세트", choiceBox:"럭셔리 선물 선택 상자"},
   "zh-TW":{lumina:"星之彩", dust:"星之砂", cerulean:"青空禮券", gold:"燦金閃碟", sprout:"萌芽禮券", silver:"亮銀閃碟", monthly:"盈月星願·星砂", elite:"尊享補貼", royal:"大亨尊享補貼",
-    ascent:"盈月星願·攀登", ticketDeal:"特惠禮券組合", ticketValue:"超值禮券組合", ticketDeluxe:"豪華禮券組合", discSpecial:"特惠閃碟組合", discValue:"超值閃碟組合", discDeluxe:"豪華閃碟組合", heartfelt:"傾心禮品組合", celebration:"特惠紀念組合", wishTicket:"盈月特選·青空禮券套裝", wishDisc:"盈月特選·燦金閃碟套裝", startTicket:"啟程限定·青空禮券組合", startDisc:"啟程限定·燦金閃碟組合", startTrekker:"啟程限定·自選旅人組合", startWelcome:"啟程限定·特惠組合", choiceBox:"豪華禮物自選盒"},
+    ascent:"盈月星願·攀登", wishTicket:"盈月特選·青空禮券套裝", wishDisc:"盈月特選·燦金閃碟套裝", startTicket:"啟程限定·青空禮券組合", startDisc:"啟程限定·燦金閃碟組合", startTrekker:"啟程限定·自選旅人組合", startWelcome:"啟程限定·特惠組合", choiceBox:"豪華禮物自選盒"},
   "zh-CN":{lumina:"星之彩", dust:"星之砂", cerulean:"青空礼券", gold:"灿金闪碟", sprout:"萌芽礼券", silver:"亮银闪碟",
     monthly:"盈月星愿·星砂", elite:"创业激励基金·尊享补贴", royal:"大亨尊享补贴",
-    ascent:"盈月星愿·攀登", ticketDeal:"特惠礼券组合", ticketValue:"超值礼券组合", ticketDeluxe:"豪华礼券组合", discSpecial:"特惠闪碟组合", discValue:"超值闪碟组合", discDeluxe:"豪华闪碟组合", heartfelt:"倾心礼品组合", celebration:"特惠纪念组合", wishTicket:"盈月特选·青空礼券套装", wishDisc:"盈月特选·灿金闪碟套装", startTicket:"启程限定·青空礼券组合", startDisc:"启程限定·灿金闪碟组合", startTrekker:"启程限定·自选旅人组合", startWelcome:"启程限定·特惠组合", choiceBox:"豪华礼物自选盒"},
+    ascent:"盈月星愿·攀登", wishTicket:"盈月特选·青空礼券套装", wishDisc:"盈月特选·灿金闪碟套装", startTicket:"启程限定·青空礼券组合", startDisc:"启程限定·灿金闪碟组合", startTrekker:"启程限定·自选旅人组合", startWelcome:"启程限定·特惠组合", choiceBox:"豪华礼物自选盒"},
 };
 
 const T = {
@@ -267,7 +261,7 @@ const T = {
     monthlyNote:"600 Lumina now, then 150 Dust a day for 30 days. Missed days are lost. Stacks to 210 days.",
     ascentNote:"300 Lumina, plus daily stamina items for 30 days. Stacks to 210 days.",
     eliteNote:"Paid track over all 50 tiers. Royal ({royal}) has the same pull rewards plus 10 tiers and a costume, so it never beats Elite on pulls.",
-    eliteOther:"★5 disc choice, materials", heartfeltOther:"2 gift items", celebrationOther:"avatar, Dorra", trekkerOther:"★4 Trekker choice", welcomeOther:"★4 disc choice, materials",
+    eliteOther:"★5 disc choice, materials", trekkerOther:"★4 Trekker choice", welcomeOther:"★4 disc choice, materials",
     stepPlan:"Your plan", modePulls:"Reach a pull count", modeBudget:"Spend a budget", modeCustom:"Pick myself",
     preferLimited:"Prefer limited-time packs", hintPreferLimited:"Buys Event Sale packs and the Startup Grant first, even when others cost less per pull",
     goalT:"Trekker pulls you want", goalD:"Disc pulls you want", goalB:"Budget ({cur})",
@@ -284,10 +278,9 @@ const T = {
     thItem:"Item", thPrice:"Price", thWhy:"Why",
     src:[
       ["Top-up packs, bonuses, monthly pass","https://stellasora.miraheze.org/wiki/Shop","community wiki Shop page, edited 2026-10-20"],
-      ["Current pack contents, prices, limits and sale dates","https://github.com/Hiro420/StellaSoraData/blob/main/EN/bin/MallPackage.json","game data table (Global), updated 2026-12-22"],
+      ["Current pack contents, prices, limits and sale dates","https://github.com/Hiro420/StellaSoraData/blob/main/EN/bin/MallPackage.json","game data table (Global)"],
       ["Startup Grant rewards","https://stellasora.miraheze.org/wiki/Startup_Grant","wiki, 50-tier table, edited 2026-05-03"],
       ["Pull cost, rates and pity","https://stellasora.miraheze.org/wiki/Recruit","wiki Recruit page, edited 2026-02-03"],
-      ["Version 2.3 sale dates","https://stellasora.global/news/5401","official notice"],
       ["Prices","https://apps.apple.com/us/app/-/id6738407069","App Store in-app purchase lists"],
     ],
     assume:[
@@ -296,8 +289,7 @@ const T = {
       "Prices are App Store prices for the chosen currency's storefront. The Yostar Top-Up Center is said to be a little cheaper; Google Play and Steam can differ.",
     ],
     unpriced:[
-      ["Limited-time: Record Crescendo, Emblems Bloom, Snowish Supernova (two bundles)","980–1,980 Lumina","Level-up and emblem materials only, no pulls."],
-      ["Limited-time: Tyrant's Appearance Set","US$6.99","Costume and furniture currency, no pulls."],
+      ["Other limited-time packs","US$ or Lumina","Materials, emblems, outfits and other items, no pulls."],
       ["Trekker Boost Bundle, weekly Boost and Tuning packs, newcomer Sprout Ticket Set","US$5.99–11.99","Materials or standard-banner tickets only."],
       ["Treasured Collection: 10 {cerulean} / 3,000 {gold}","US$11.39, one each","Sold only in the Yostar Top-Up Center, not in the app stores."],
     ],
@@ -324,7 +316,7 @@ const T = {
     monthlyNote:"購入時に{lumina}600、その後30日間毎日{dust}150。受け取り忘れた日の分は消えます。210日まで重ねて購入可。",
     ascentNote:"購入時に{lumina}300、その後30日間毎日スタミナ系アイテム。210日まで重ねて購入可。",
     eliteNote:"有料トラック全50段階の合計。上位版（{royal}）はガチャ報酬が同じで、10段階分と衣装が付くだけなので、ガチャ単価では上回りません。",
-    eliteOther:"★5ロスレコ選択、育成素材", heartfeltOther:"プレゼント2個", celebrationOther:"アイコン、ドラ", trekkerOther:"★4巡遊者選択", welcomeOther:"★4ロスレコ選択、育成素材",
+    eliteOther:"★5ロスレコ選択、育成素材", trekkerOther:"★4巡遊者選択", welcomeOther:"★4ロスレコ選択、育成素材",
     stepPlan:"プラン", modePulls:"回数を指定", modeBudget:"予算を指定", modeCustom:"自分で選ぶ",
     preferLimited:"期間限定パックを優先", hintPreferLimited:"1回あたりが割高でも、イベントセールと事業支援を先に購入",
     goalT:"巡遊者ガチャの回数", goalD:"ロスレコガチャの回数", goalB:"予算（{cur}）",
@@ -341,10 +333,9 @@ const T = {
     thItem:"商品", thPrice:"価格", thWhy:"理由",
     src:[
       ["チャージパック、ボーナス、月間パス","https://stellasora.miraheze.org/wiki/Shop","有志Wikiのショップページ（2026-10-20更新）"],
-      ["現在のパックの内容・価格・上限・販売期間","https://github.com/Hiro420/StellaSoraData/blob/main/EN/bin/MallPackage.json","ゲーム内データ表（グローバル版、2026-12-22更新）"],
+      ["現在のパックの内容・価格・上限・販売期間","https://github.com/Hiro420/StellaSoraData/blob/main/EN/bin/MallPackage.json","ゲーム内データ表（グローバル版）"],
       ["事業支援（バトルパス）の報酬","https://stellasora.miraheze.org/wiki/Startup_Grant","Wiki、全50段階の表（2026-05-03更新）"],
       ["ガチャの価格、確率、天井","https://stellasora.miraheze.org/wiki/Recruit","Wikiの募集ページ（2026-02-03更新）"],
-      ["Ver.2.3のセール期間","https://stellasora.global/news/5401","公式お知らせ"],
       ["価格","https://apps.apple.com/us/app/-/id6738407069","App Storeのアプリ内課金一覧"],
     ],
     assume:[
@@ -353,8 +344,7 @@ const T = {
       "価格は選んだ通貨の国のApp Store価格です。Yostar公式チャージセンターは少し安いとされ、Google PlayやSteamは異なる場合があります。",
     ],
     unpriced:[
-      ["期間限定：Record Crescendo, Emblems Bloom, Snowish Supernova（2種）","{lumina}980〜1,980","育成・徽章素材のみでガチャ価値なし。"],
-      ["期間限定：Tyrant's Appearance Set","US$6.99","衣装と家具用通貨のみでガチャ価値なし。"],
+      ["その他の期間限定パック","US$または{lumina}","育成素材、徽章、衣装などでガチャ価値なし。"],
       ["巡遊者育成バンドル、週間の育成・調律パック、新人{sprout}セット","US$5.99〜11.99","育成素材か恒常ガチャ用チケットのみ。"],
       ["Treasured Collection：{cerulean}10枚／{gold}3,000","US$11.39、各1回","Yostar公式チャージセンター限定で、アプリストアでは販売なし。"],
     ],
@@ -380,7 +370,7 @@ const T = {
     monthlyNote:"구매 즉시 {lumina} 600, 이후 30일간 매일 {dust} 150. 놓친 날은 사라집니다. 210일까지 중첩.",
     ascentNote:"구매 즉시 {lumina} 300, 이후 30일간 매일 스태미나 아이템. 210일까지 중첩.",
     eliteNote:"유료 트랙 50단계 전체 합계. 상위 버전({royal})은 뽑기 보상이 같고 10단계와 의상만 추가되므로, 뽑기 단가로는 엘리트보다 낫지 않습니다.",
-    eliteOther:"★5 레코드 선택, 육성 재료", heartfeltOther:"선물 2개", celebrationOther:"아바타, 도라", trekkerOther:"★4 여행가 선택", welcomeOther:"★4 레코드 선택, 육성 재료",
+    eliteOther:"★5 레코드 선택, 육성 재료", trekkerOther:"★4 여행가 선택", welcomeOther:"★4 레코드 선택, 육성 재료",
     stepPlan:"플랜", modePulls:"뽑기 횟수 맞추기", modeBudget:"예산 쓰기", modeCustom:"직접 고르기",
     preferLimited:"기간 한정 패키지 우선", hintPreferLimited:"1회당 더 비싸더라도 이벤트 세일과 창업 지원 패스를 먼저 구매",
     goalT:"원하는 여행가 뽑기 횟수", goalD:"원하는 레코드 뽑기 횟수", goalB:"예산 ({cur})",
@@ -397,10 +387,9 @@ const T = {
     thItem:"상품", thPrice:"가격", thWhy:"이유",
     src:[
       ["충전 팩, 보너스, 월정액 패스","https://stellasora.miraheze.org/wiki/Shop","커뮤니티 위키 상점 문서 (2026-10-20 수정)"],
-      ["현재 패키지 구성, 가격, 한도, 판매 기간","https://github.com/Hiro420/StellaSoraData/blob/main/EN/bin/MallPackage.json","게임 데이터 표 (글로벌, 2026-12-22 갱신)"],
+      ["현재 패키지 구성, 가격, 한도, 판매 기간","https://github.com/Hiro420/StellaSoraData/blob/main/EN/bin/MallPackage.json","게임 데이터 표 (글로벌)"],
       ["창업 지원 패스 보상","https://stellasora.miraheze.org/wiki/Startup_Grant","위키 50단계 표 (2026-05-03 수정)"],
       ["뽑기 비용, 확률, 천장","https://stellasora.miraheze.org/wiki/Recruit","위키 모집 문서 (2026-02-03 수정)"],
-      ["2.3 버전 세일 기간","https://stellasora.global/news/5401","공식 공지"],
       ["가격","https://apps.apple.com/us/app/-/id6738407069","App Store 인앱 구매 목록"],
     ],
     assume:[
@@ -409,8 +398,7 @@ const T = {
       "가격은 선택한 통화 국가의 App Store 가격입니다. Yostar 충전 센터가 조금 싸다고 하며, Google Play와 Steam은 다를 수 있습니다.",
     ],
     unpriced:[
-      ["기간 한정: Record Crescendo, Emblems Bloom, Snowish Supernova (2종)","{lumina} 980~1,980","육성·휘장 재료만 있고 뽑기 가치는 없습니다."],
-      ["기간 한정: Tyrant's Appearance Set","US$6.99","의상과 가구용 재화만 있고 뽑기 가치는 없습니다."],
+      ["그 밖의 기간 한정 패키지","US$ 또는 {lumina}","육성 재료, 휘장, 의상 등으로 뽑기 가치는 없습니다."],
       ["여행가 육성 번들, 주간 육성·튜닝 팩, 신규 {sprout} 세트","US$5.99~11.99","육성 재료나 상시 배너 티켓만 있습니다."],
       ["Treasured Collection: {cerulean} 10장 / {gold} 3,000","US$11.39, 각 1회","Yostar 충전 센터 전용으로 앱 스토어에서는 팔지 않습니다."],
     ],
@@ -436,7 +424,7 @@ const T = {
     monthlyNote:"購買時得{lumina}600，之後30天每天{dust}150。漏領的天數會消失。最多疊加至210天。",
     ascentNote:"購買時得{lumina}300，之後30天每天領體力道具。最多疊加至210天。",
     eliteNote:"付費路線全50級合計。高級版（{royal}）抽卡獎勵相同，只多10級與服裝，因此以抽卡單價而言不會更划算。",
-    eliteOther:"★5唱片自選、養成素材", heartfeltOther:"禮物2個", celebrationOther:"頭像、多拉", trekkerOther:"★4旅人自選", welcomeOther:"★4唱片自選、養成素材",
+    eliteOther:"★5唱片自選、養成素材", trekkerOther:"★4旅人自選", welcomeOther:"★4唱片自選、養成素材",
     stepPlan:"你的方案", modePulls:"達到抽數", modeBudget:"用完預算", modeCustom:"自己挑",
     preferLimited:"優先限時禮包", hintPreferLimited:"即使每抽較貴，也先買活動特賣禮包與創業補助",
     goalT:"想要的旅人抽數", goalD:"想要的唱片抽數", goalB:"預算（{cur}）",
@@ -453,10 +441,9 @@ const T = {
     thItem:"項目", thPrice:"價格", thWhy:"原因",
     src:[
       ["儲值包、加贈、月卡","https://stellasora.miraheze.org/wiki/Shop","社群維基商店頁（2026-10-20編輯）"],
-      ["目前禮包內容、價格、限購與販售期間","https://github.com/Hiro420/StellaSoraData/blob/main/EN/bin/MallPackage.json","遊戲資料表（國際服，2026-12-22更新）"],
+      ["目前禮包內容、價格、限購與販售期間","https://github.com/Hiro420/StellaSoraData/blob/main/EN/bin/MallPackage.json","遊戲資料表（國際服）"],
       ["創業補助（戰鬥通行證）獎勵","https://stellasora.miraheze.org/wiki/Startup_Grant","維基50級表（2026-05-03編輯）"],
       ["抽卡價格、機率、保底","https://stellasora.miraheze.org/wiki/Recruit","維基招募頁（2026-02-03編輯）"],
-      ["2.3版本特賣期間","https://stellasora.global/news/5401","官方公告"],
       ["價格","https://apps.apple.com/us/app/-/id6738407069","App Store內購清單"],
     ],
     assume:[
@@ -465,8 +452,7 @@ const T = {
       "價格為所選貨幣地區的App Store價格。Yostar官方儲值中心據說稍便宜，Google Play與Steam可能不同。",
     ],
     unpriced:[
-      ["限時：Record Crescendo, Emblems Bloom, Snowish Supernova（兩款）","{lumina}980–1,980","只有養成與徽章素材，沒有抽卡價值。"],
-      ["限時：Tyrant's Appearance Set","US$6.99","只有服裝與家具貨幣，沒有抽卡價值。"],
+      ["其他限時禮包","US$或{lumina}","養成素材、徽章、服裝等，沒有抽卡價值。"],
       ["旅人養成禮包、每週養成與調校包、新手{sprout}組","US$5.99–11.99","只有養成素材或常駐池禮券。"],
       ["Treasured Collection：{cerulean}10張／{gold}3,000","US$11.39，各限1次","僅在Yostar官方儲值中心販售，應用程式商店沒有。"],
     ],
@@ -492,7 +478,7 @@ const T = {
     monthlyNote:"购买时得{lumina}600，之后30天每天{dust}150。漏领的天数会作废。最多叠加至210天。",
     ascentNote:"购买时得{lumina}300，之后30天每天领体力道具。最多叠加至210天。",
     eliteNote:"付费路线全50级合计。高级版（{royal}）抽卡奖励相同，只多10级和服装，所以按抽卡单价不会更划算。",
-    eliteOther:"★5秘纹自选、养成材料", heartfeltOther:"礼物2个", celebrationOther:"头像、多拉", trekkerOther:"★4旅人自选", welcomeOther:"★4秘纹自选、养成材料",
+    eliteOther:"★5秘纹自选、养成材料", trekkerOther:"★4旅人自选", welcomeOther:"★4秘纹自选、养成材料",
     stepPlan:"你的方案", modePulls:"达到抽数", modeBudget:"花完预算", modeCustom:"自己选",
     preferLimited:"优先限时礼包", hintPreferLimited:"即使每抽更贵，也先买活动特卖礼包和创业补助",
     goalT:"想要的旅人抽数", goalD:"想要的秘纹抽数", goalB:"预算（{cur}）",
@@ -509,10 +495,9 @@ const T = {
     thItem:"项目", thPrice:"价格", thWhy:"原因",
     src:[
       ["充值包、赠送、月卡","https://stellasora.miraheze.org/wiki/Shop","社区维基商店页（2026-10-20编辑）"],
-      ["当前礼包内容、价格、限购与售卖时间","https://github.com/Hiro420/StellaSoraData/blob/main/EN/bin/MallPackage.json","游戏数据表（国际服，2026-12-22更新）"],
+      ["当前礼包内容、价格、限购与售卖时间","https://github.com/Hiro420/StellaSoraData/blob/main/EN/bin/MallPackage.json","游戏数据表（国际服）"],
       ["创业补助（战斗通行证）奖励","https://stellasora.miraheze.org/wiki/Startup_Grant","维基50级表（2026-05-03编辑）"],
       ["抽卡价格、概率、保底","https://stellasora.miraheze.org/wiki/Recruit","维基招募页（2026-02-03编辑）"],
-      ["2.3版本特卖时间","https://stellasora.global/news/5401","官方公告"],
       ["价格","https://apps.apple.com/us/app/-/id6738407069","App Store内购列表"],
     ],
     assume:[
@@ -521,8 +506,7 @@ const T = {
       "价格为所选货币地区的App Store价格。Yostar官方充值中心据说略便宜，Google Play和Steam可能不同。",
     ],
     unpriced:[
-      ["限时：Record Crescendo, Emblems Bloom, Snowish Supernova（两款）","{lumina}980–1,980","只有养成和徽章材料，没有抽卡价值。"],
-      ["限时：Tyrant's Appearance Set","US$6.99","只有服装和家具货币，没有抽卡价值。"],
+      ["其他限时礼包","US$或{lumina}","养成材料、徽章、服装等，没有抽卡价值。"],
       ["旅人养成礼包、每周养成与调校包、新手{sprout}组","US$5.99–11.99","只有养成材料或常驻池礼券。"],
       ["Treasured Collection：{cerulean}10张／{gold}3,000","US$11.39，各限1次","仅在Yostar官方充值中心售卖，应用商店没有。"],
     ],
@@ -540,8 +524,9 @@ const fillNames = (text, vars = {}) => String(text).replace(/\{(\w+)\}/g, (_, k)
 const t = (key, vars = {}) => fillNames(T[state.lang]?.[key] ?? T.en[key], vars);
 const tList = key => (T[state.lang]?.[key] ?? T.en[key]).map(entry => Array.isArray(entry) ? entry.map(cell => fillNames(cell)) : fillNames(entry));
 const nm = key => NAMES[state.lang]?.[key] ?? NAMES.en[key];
+const inLang = names => names[state.lang] ?? names.en;
 const cur = () => CURRENCIES[state.currency];
-const priceOf = usd => cur().prices[usd];
+const priceOf = usd => state.currency === "USD" ? Math.round(usd * 100) : cur().prices[usd];
 const money = minor => {
   const digits = cur().whole ? 0 : 2;
   return cur().symbol + (minor / 100).toLocaleString(state.lang, {minimumFractionDigits:digits, maximumFractionDigits:digits});
@@ -599,8 +584,12 @@ function dailyCardMaxBuys(left){
 }
 
 function itemName(o){
-  return o.group === "topup" ? `${fmt(o.base)} ${nm("lumina")}` : nm(o.id);
+  return o.group === "topup" ? `${fmt(o.base)} ${nm("lumina")}` : o.name ? inLang(o.name) : nm(o.id);
 }
+
+const shopMonth = () => new Date(Date.now() + 4 * 3600000).toISOString().slice(0, 7);
+const boughtKey = o => o.period === "perSeason" || o.period === "perMonth" ? `${o.id}@${shopMonth()}` : o.id;
+const boughtOf = o => state.bought[boughtKey(o)] || 0;
 
 function offers(){
   const list = [];
@@ -610,14 +599,14 @@ function offers(){
     list.push({...common, id:tp.id+"r", tag:state.firstUsed[tp.id] ? "" : "afterFirst", contents:{lumina:tp.base+tp.repeat}, max:Infinity});
   }
   for (const p of PASSES) {
-    const max = isDailyCard(p) ? dailyCardMaxBuys(state[`${p.id}Left`]) : Math.max(0, p.limit - (state.bought[p.id] || 0));
+    const max = isDailyCard(p) ? dailyCardMaxBuys(state[`${p.id}Left`]) : Math.max(0, p.limit - boughtOf(p));
     list.push({...p, group:"pass", price:priceOf(p.usd), max});
   }
   for (const b of BUNDLES) {
-    if (new Date() > b.ends) continue;
-    list.push({...b, group:"bundle", price:priceOf(b.usd), max:Math.max(0, b.limit - (state.bought[b.id] || 0))});
+    if (!isOnSale(b)) continue;
+    list.push({...b, group:"bundle", price:priceOf(b.usd), max:Math.max(0, b.limit - boughtOf(b))});
   }
-  for (const p of SETS) list.push({...p, group:"set", price:priceOf(p.usd), max:Math.max(0, p.limit - (state.bought[p.id] || 0))});
+  for (const p of SETS) list.push({...p, group:"set", price:priceOf(p.usd), max:Math.max(0, p.limit - boughtOf(p))});
   return list.filter(o => o.price != null).map(o => ({...o, ...vectorOf(o.contents)}));
 }
 
@@ -773,12 +762,13 @@ function effScale(items){
 
 const iconsHtml = icons => icons.map(k => `<img src="${ICON[k]}" alt="">`).join("");
 
-function contentsList(c){
+function contentsList({contents:c, extras = []}){
   const parts = [];
   if (c.lumina) parts.push(`${fmt(c.lumina)} ${nm("lumina")}`);
   if (c.dust) parts.push(`${fmt(c.dust)} ${nm("dust")}`);
   for (const k of ["cerulean","gold","sprout","silver","choiceBox"]) if (c[k]) parts.push(`${nm(k)} ×${fmt(c[k])}`);
   if (c.other) parts.push(...t(c.other).split(/[,、]\s*/));
+  for (const extra of extras) parts.push(`${inLang(extra.name)}${extra.qty > 1 ? ` ×${fmt(extra.qty)}` : ""}`);
   return parts;
 }
 
@@ -800,7 +790,7 @@ let ROUTE = {};
 function cardExtras(o){
   const extra = [];
   if (isDailyCard(o)) extra.push(`<label class="opt">${t("daysLeft")} ${smallInput(`data-days-left="${o.id}" max="${MONTHLY_MAX_DAYS}"`, state[`${o.id}Left`], 70)}</label>`);
-  if (o.limit != null) extra.push(`<label class="opt">${t("alreadyBought")} ${smallInput(`data-bought="${o.id}" max="${o.limit}"`, state.bought[o.id] || 0, 60)}</label>`);
+  if (o.limit != null) extra.push(`<label class="opt">${t("alreadyBought")} ${smallInput(`data-bought="${boughtKey(o)}" max="${o.limit}"`, boughtOf(o), 60)}</label>`);
   return extra.join("");
 }
 
@@ -834,7 +824,7 @@ function topupCard(tp, effColor){
   const active = used ? repeat : first;
   const custom = state.mode === "custom";
   const q = (plannedQty()[tp.id + "f"] || 0) + (plannedQty()[tp.id + "r"] || 0);
-  const rateLine = (o, label, cls) => `<div class="val ${cls}"><span class="pill">${t(label)}</span> ${contentsList(o.contents).join(" · ")} · ${relativeValue(perPull(o))}</div>`;
+  const rateLine = (o, label, cls) => `<div class="val ${cls}"><span class="pill">${t(label)}</span> ${contentsList(o).join(" · ")} · ${relativeValue(perPull(o))}</div>`;
   return `<div class="card${q ? " pick" : ""}">
         ${rateBadge(active, effColor)}
         <div class="icons">${iconsHtml(["lumina"])}</div>
@@ -879,7 +869,7 @@ function renderShop(items){
         <div class="icons">${iconsHtml(o.icons)}</div>
         ${limitedPill(o, true)}
         <div class="name">${itemName(o)}${o.tag ? `<span class="pill">${t(o.tag)}</span>` : ""}</div>
-        <ul class="contents">${contentsList(o.contents).map(x => `<li>${x}</li>`).join("")}</ul>
+        <ul class="contents">${contentsList(o).map(x => `<li>${x}</li>`).join("")}</ul>
         ${pullsLine(o)}
         ${note ? `<div class="limit">${note}</div>` : ""}
         ${capped ? `<div class="limit">${o.max <= 0 ? t("noneLeft") : t("canBuy", {n:o.max})}${o.period ? ` (${t(o.period)})` : ""}</div>` : ""}
@@ -955,7 +945,7 @@ function unpricedHere(){
   const out = [];
   for (const tp of TOPUPS) if (priceOf(tp.usd) == null) out.push(`${fmt(tp.base)} ${nm("lumina")} (${usd(tp.usd)})`);
   for (const p of [...PASSES, ...SETS]) if (priceOf(p.usd) == null) out.push(`${nm(p.id)} (${usd(p.usd)})`);
-  for (const b of BUNDLES) if (new Date() <= b.ends && priceOf(b.usd) == null) out.push(`${nm(b.id)} (${usd(b.usd)})`);
+  for (const b of BUNDLES) if (isOnSale(b) && priceOf(b.usd) == null) out.push(`${itemName(b)} (${usd(b.usd)})`);
   return out;
 }
 
