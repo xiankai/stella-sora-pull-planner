@@ -86,8 +86,13 @@ details.foot a{color:var(--acc)}
 button.clear{border:1px solid var(--line);background:#fff;border-radius:999px;padding:5px 12px;font:inherit;font-size:13px;cursor:pointer}
 @media (max-width:560px){h1{font-size:22px}.cards{grid-template-columns:1fr 1fr}.card>.pill.limited{font-size:10px;padding:1px 6px;letter-spacing:-.02em;white-space:nowrap}#result th,#result td{padding-left:4px;padding-right:4px;font-size:12px}}
 .row.goal{align-items:flex-end;margin-top:12px}
-#preferLimitedWrap{margin:12px 0}
-#preferLimitedWrap[hidden]{display:none}
+#preferLimitedWrap,#thisBannerWrap{margin:12px 0}
+#preferLimitedWrap[hidden],#thisBannerWrap[hidden]{display:none}
+.cart{display:flex;flex-wrap:wrap;gap:4px 16px;align-items:center;margin:14px 0 4px}
+.cart label{display:inline-flex;gap:8px;align-items:center;cursor:pointer;font-weight:600}
+td.tick{width:1%;padding-right:0}
+.cart input,td.tick input{width:18px;height:18px;margin:0;cursor:pointer;vertical-align:middle}
+tr.ticked td:not(.tick){opacity:.5;text-decoration:line-through}
 .toggles{display:flex;gap:10px;flex-wrap:wrap}
 .cur{display:flex;align-items:center;gap:6px;color:var(--dim);font-size:13px}
 .cur select{font:inherit;padding:6px 8px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);min-width:130px}
@@ -138,6 +143,7 @@ button.clear{border:1px solid var(--line);background:#fff;border-radius:999px;pa
     </div>
     <p class="note" id="haveNote" data-t="haveNote"></p>
     <label class="check" id="preferLimitedWrap"><input type="checkbox" id="preferLimited"><span><b data-t="preferLimited"></b><small data-t="hintPreferLimited"></small></span></label>
+    <label class="check" id="thisBannerWrap"><input type="checkbox" id="thisBanner"><span><b data-t="thisBanner"></b><small id="thisBannerHint"></small></span></label>
     <div id="result"></div>
   </section>
 
@@ -155,6 +161,12 @@ const UNIT = 5;
 const PULL_UNITS = PULL / UNIT;
 const GOLD_PER_PULL = 300;
 const MONTHLY_DAYS = 30, MONTHLY_REBUY_MAX_LEFT = 180, MONTHLY_DAILY_DUST = 150, MONTHLY_MAX_DAYS = 210;
+const LIMITED_PRICE_WEIGHT = 0.5;
+const GRANT_DAILY_EXP = 1300, GRANT_WEEKLY_EXP = 10000, GRANT_EXP_PER_LEVEL = 800, GRANT_TOP_LEVEL = 50;
+const GRANT_REWARDS = [
+  {level:5, dust:300}, {level:10, gold:300}, {level:20, cerulean:1}, {level:30, gold:300},
+  {level:40, cerulean:2}, {level:45, gold:300}, {level:50, dust:980},
+];
 const BUDGET_DP_MAX_STEPS = 400000;
 
 const ICON = {lumina:"img/lumina.png", dust:"img/dust.png", cerulean:"img/cerulean.png", gold:"img/gold-disc.png", sprout:"img/sprout.png", silver:"img/silver-disc.png", monthly:"img/monthly.png", elite:"img/elite.png"};
@@ -172,7 +184,7 @@ const TOPUPS = [
 const PASSES = [
   {id:"monthly", usd:"4.99", icons:["monthly"], contents:{lumina:600, dust:MONTHLY_DAILY_DUST * MONTHLY_DAYS}},
   {id:"ascent", usd:"1.99", icons:["monthly"], contents:{lumina:300}},
-  {id:"elite", usd:"8.99", limit:1, period:"perSeason", icons:["elite"], contents:{dust:1280, cerulean:3, gold:900, other:"eliteOther"}},
+  {id:"elite", usd:"8.99", limit:1, period:"perSeason", icons:["elite"], contents:grantContents(GRANT_TOP_LEVEL)},
 ];
 
 const BUNDLE_ICONS = ["cerulean", "gold", "sprout", "silver", "lumina", "dust"];
@@ -263,7 +275,8 @@ const T = {
     eliteNote:"Paid track over all 50 tiers. Royal ({royal}) has the same pull rewards plus 10 tiers and a costume, so it never beats Elite on pulls.",
     eliteOther:"★5 disc choice, materials", trekkerOther:"★4 Trekker choice", welcomeOther:"★4 disc choice, materials",
     stepPlan:"Your plan", modePulls:"Reach a pull count", modeBudget:"Spend a budget", modeCustom:"Pick myself",
-    preferLimited:"Prefer limited-time packs", hintPreferLimited:"Buys Event Sale packs and the Startup Grant first, even when others cost less per pull",
+    preferLimited:"Prefer limited-time packs", hintPreferLimited:"Picks Event Sale packs and the Startup Grant over other offers, unless the other offer costs less than half as much per pull",
+    thisBanner:"Only count pulls I can get during this banner", hintThisBanner:"Up to {d}, when the Event Sale ends. Monthly pass days and Startup Grant levels after that don't count", monthlyByBannerEnd:"Counted up to {d}: 600 Lumina now plus {n} daily logins of 150 Dust. Each extra pass adds 600 Lumina and {m} logins.", eliteByBannerEnd:"Counted up to {d}: about level {n} of 50 if you clear every daily and weekly quest from the start of the season.", monthlyDaysByBannerEnd:"Counts {n} monthly pass logins before the banner ends. Later days still pay out, but aren't counted.", selectAll:"Select all", unselectAll:"Unselect all", cartLeft:"Ticked {done} · {left} left to buy",
     goalT:"Trekker pulls you want", goalD:"Disc pulls you want", goalB:"Budget ({cur})",
     totalSpend:"total spend", trekkerPulls:"Trekker pulls", discPulls:"Disc pulls",
     fromTix:"{label}: {n} from {name}", plusFlex:" + {n} from Lumina/Dust",
@@ -318,7 +331,8 @@ const T = {
     eliteNote:"有料トラック全50段階の合計。上位版（{royal}）はガチャ報酬が同じで、10段階分と衣装が付くだけなので、ガチャ単価では上回りません。",
     eliteOther:"★5ロスレコ選択、育成素材", trekkerOther:"★4巡遊者選択", welcomeOther:"★4ロスレコ選択、育成素材",
     stepPlan:"プラン", modePulls:"回数を指定", modeBudget:"予算を指定", modeCustom:"自分で選ぶ",
-    preferLimited:"期間限定パックを優先", hintPreferLimited:"1回あたりが割高でも、イベントセールと事業支援を先に購入",
+    preferLimited:"期間限定パックを優先", hintPreferLimited:"イベントセールと事業支援を優先。ただし1回あたりの価格が半額未満の商品があれば、そちらを選びます",
+    thisBanner:"今のガチャ期間中に引ける分だけを計算", hintThisBanner:"イベントセールが終わる{d}まで。それ以降の月間パスの日数と事業支援のレベルは含みません", monthlyByBannerEnd:"{d}までの分：購入時に{lumina}600、さらに{dust}150を{n}日分。追加の1枚ごとに{lumina}600と{m}日分。", eliteByBannerEnd:"{d}までの分：シーズン開始からデイリーとウィークリーをすべて達成した場合、50段階中およそ{n}まで。", monthlyDaysByBannerEnd:"ガチャ終了までの月間パス{n}日分を計算。それ以降の日も受け取れますが、計算には含みません。", selectAll:"すべて選択", unselectAll:"すべて解除", cartLeft:"チェック済み {done} · 残り {left}",
     goalT:"巡遊者ガチャの回数", goalD:"ロスレコガチャの回数", goalB:"予算（{cur}）",
     totalSpend:"合計金額", trekkerPulls:"巡遊者ガチャ", discPulls:"ロスレコガチャ",
     fromTix:"{label}：{name}で{n}回", plusFlex:"＋{lumina}/{dust}で{n}回",
@@ -372,7 +386,8 @@ const T = {
     eliteNote:"유료 트랙 50단계 전체 합계. 상위 버전({royal})은 뽑기 보상이 같고 10단계와 의상만 추가되므로, 뽑기 단가로는 엘리트보다 낫지 않습니다.",
     eliteOther:"★5 레코드 선택, 육성 재료", trekkerOther:"★4 여행가 선택", welcomeOther:"★4 레코드 선택, 육성 재료",
     stepPlan:"플랜", modePulls:"뽑기 횟수 맞추기", modeBudget:"예산 쓰기", modeCustom:"직접 고르기",
-    preferLimited:"기간 한정 패키지 우선", hintPreferLimited:"1회당 더 비싸더라도 이벤트 세일과 창업 지원 패스를 먼저 구매",
+    preferLimited:"기간 한정 패키지 우선", hintPreferLimited:"이벤트 세일과 창업 지원 패스를 우선 선택합니다. 단, 1회당 가격이 절반 미만인 상품이 있으면 그 상품을 고릅니다",
+    thisBanner:"이번 픽업 기간에 얻을 수 있는 뽑기만 계산", hintThisBanner:"이벤트 세일이 끝나는 {d}까지. 이후의 월정액 일수와 창업 지원 패스 레벨은 제외합니다", monthlyByBannerEnd:"{d}까지 계산: 구매 즉시 {lumina} 600, 매일 {dust} 150을 {n}일분. 추가 구매 시마다 {lumina} 600과 {m}일분.", eliteByBannerEnd:"{d}까지 계산: 시즌 시작부터 일일·주간 임무를 모두 완료하면 50단계 중 약 {n}단계.", monthlyDaysByBannerEnd:"픽업 종료 전 월정액 {n}일분만 계산합니다. 이후에도 받을 수 있지만 계산에는 넣지 않습니다.", selectAll:"모두 선택", unselectAll:"모두 해제", cartLeft:"체크함 {done} · 남은 금액 {left}",
     goalT:"원하는 여행가 뽑기 횟수", goalD:"원하는 레코드 뽑기 횟수", goalB:"예산 ({cur})",
     totalSpend:"총 지출", trekkerPulls:"여행가 뽑기", discPulls:"레코드 뽑기",
     fromTix:"{label}: {name}에서 {n}회", plusFlex:" + {lumina}/{dust}에서 {n}회",
@@ -426,7 +441,8 @@ const T = {
     eliteNote:"付費路線全50級合計。高級版（{royal}）抽卡獎勵相同，只多10級與服裝，因此以抽卡單價而言不會更划算。",
     eliteOther:"★5唱片自選、養成素材", trekkerOther:"★4旅人自選", welcomeOther:"★4唱片自選、養成素材",
     stepPlan:"你的方案", modePulls:"達到抽數", modeBudget:"用完預算", modeCustom:"自己挑",
-    preferLimited:"優先限時禮包", hintPreferLimited:"即使每抽較貴，也先買活動特賣禮包與創業補助",
+    preferLimited:"優先限時禮包", hintPreferLimited:"優先選擇活動特賣禮包與創業補助，除非其他商品的每抽價格不到其一半",
+    thisBanner:"只計算本期卡池內能拿到的抽數", hintThisBanner:"計算至活動特賣結束的{d}。之後的月卡天數與創業補助等級不計入", monthlyByBannerEnd:"計算至{d}：購買時得{lumina}600，另加{n}天每天{dust}150。每多買一張再加{lumina}600與{m}天。", eliteByBannerEnd:"計算至{d}：若從賽季開始完成所有每日與每週任務，約可達50級中的{n}級。", monthlyDaysByBannerEnd:"只計算卡池結束前的{n}天月卡。之後仍可領取，但不計入。", selectAll:"全選", unselectAll:"取消全選", cartLeft:"已勾選 {done} · 剩餘 {left}",
     goalT:"想要的旅人抽數", goalD:"想要的唱片抽數", goalB:"預算（{cur}）",
     totalSpend:"總花費", trekkerPulls:"旅人抽數", discPulls:"唱片抽數",
     fromTix:"{label}：{name}{n}抽", plusFlex:"＋{lumina}/{dust}{n}抽",
@@ -480,7 +496,8 @@ const T = {
     eliteNote:"付费路线全50级合计。高级版（{royal}）抽卡奖励相同，只多10级和服装，所以按抽卡单价不会更划算。",
     eliteOther:"★5秘纹自选、养成材料", trekkerOther:"★4旅人自选", welcomeOther:"★4秘纹自选、养成材料",
     stepPlan:"你的方案", modePulls:"达到抽数", modeBudget:"花完预算", modeCustom:"自己选",
-    preferLimited:"优先限时礼包", hintPreferLimited:"即使每抽更贵，也先买活动特卖礼包和创业补助",
+    preferLimited:"优先限时礼包", hintPreferLimited:"优先选择活动特卖礼包和创业补助，除非其他商品的每抽价格不到其一半",
+    thisBanner:"只计算本期卡池内能拿到的抽数", hintThisBanner:"计算至活动特卖结束的{d}。之后的月卡天数和创业补助等级不计入", monthlyByBannerEnd:"计算至{d}：购买时得{lumina}600，另加{n}天每天{dust}150。每多买一张再加{lumina}600和{m}天。", eliteByBannerEnd:"计算至{d}：若从赛季开始完成所有每日和每周任务，约可达50级中的{n}级。", monthlyDaysByBannerEnd:"只计算卡池结束前的{n}天月卡。之后仍可领取，但不计入。", selectAll:"全选", unselectAll:"取消全选", cartLeft:"已勾选 {done} · 剩余 {left}",
     goalT:"想要的旅人抽数", goalD:"想要的秘纹抽数", goalB:"预算（{cur}）",
     totalSpend:"总花费", trekkerPulls:"旅人抽数", discPulls:"秘纹抽数",
     fromTix:"{label}：{name}{n}抽", plusFlex:"＋{lumina}/{dust}{n}抽",
@@ -515,7 +532,7 @@ const T = {
 };
 
 const STORE_KEY = "stella-sora-pull-planner-v2";
-const state = {lang:null, currency:null, banner:"both", mode:"pulls", goal:{trekker:160, disc:120, budget:{}}, have:{cur:0, cer:0, gold:0}, firstUsed:{}, bought:{}, monthlyLeft:0, ascentLeft:0, preferLimited:false, custom:{}};
+const state = {lang:null, currency:null, banner:"both", mode:"pulls", goal:{trekker:160, disc:120, budget:{}}, have:{cur:0, cer:0, gold:0}, firstUsed:{}, bought:{}, monthlyLeft:0, ascentLeft:0, preferLimited:false, thisBanner:false, ticked:{}, custom:{}};
 
 const $ = id => document.getElementById(id);
 const num = el => Math.max(0, Math.floor(Number(el.value) || 0));
@@ -591,6 +608,39 @@ const shopMonth = () => new Date(Date.now() + 4 * 3600000).toISOString().slice(0
 const boughtKey = o => o.period === "perSeason" || o.period === "perMonth" ? `${o.id}@${shopMonth()}` : o.id;
 const boughtOf = o => state.bought[boughtKey(o)] || 0;
 
+const DAY_MS = 86400000;
+const serverDay = date => Math.floor((date.getTime() + 4 * 3600000) / DAY_MS);
+const bannerEnd = () => BUNDLES.filter(isOnSale).reduce((end, b) => !end || b.ends > end ? b.ends : end, null);
+const countUntil = () => state.thisBanner ? bannerEnd() : null;
+
+function monthlyContents(end, daysAlreadyCovered){
+  const logins = serverDay(end) - serverDay(new Date()) + 1;
+  const days = Math.min(MONTHLY_DAYS, Math.max(0, logins - daysAlreadyCovered));
+  return {lumina:600, dust:MONTHLY_DAILY_DUST * days};
+}
+
+function grantLevelBy(end){
+  const days = Math.floor((end - new Date(`${shopMonth()}-01T04:00:00+08:00`)) / DAY_MS);
+  const exp = days * GRANT_DAILY_EXP + Math.floor(days / 7) * GRANT_WEEKLY_EXP;
+  return Math.min(GRANT_TOP_LEVEL, Math.floor(exp / GRANT_EXP_PER_LEVEL));
+}
+
+function grantContents(level){
+  const sum = key => GRANT_REWARDS.reduce((acc, reward) => acc + (reward.level <= level && reward[key] || 0), 0);
+  return {dust:sum("dust"), cerulean:sum("cerulean"), gold:sum("gold"), other:"eliteOther"};
+}
+
+function passWithin(p, end){
+  if (end && p.id === "monthly") return {...p, contents:monthlyContents(end, state.monthlyLeft), laterContents:monthlyContents(end, state.monthlyLeft + MONTHLY_DAYS)};
+  if (end && p.id === "elite") return {...p, contents:grantContents(grantLevelBy(end))};
+  return p;
+}
+
+function splitFirstCopy(o, qty){
+  if (!o.laterContents || qty < 2) return [{o, q:qty}];
+  return [{o, q:1}, {o:{...o, contents:o.laterContents, ...vectorOf(o.laterContents), tag:"afterFirst"}, q:qty - 1}];
+}
+
 function offers(){
   const list = [];
   for (const tp of TOPUPS) {
@@ -598,9 +648,10 @@ function offers(){
     if (!state.firstUsed[tp.id]) list.push({...common, id:tp.id+"f", tag:"firstTag", contents:{lumina:tp.base+tp.first}, max:1});
     list.push({...common, id:tp.id+"r", tag:state.firstUsed[tp.id] ? "" : "afterFirst", contents:{lumina:tp.base+tp.repeat}, max:Infinity});
   }
+  const end = countUntil();
   for (const p of PASSES) {
     const max = isDailyCard(p) ? dailyCardMaxBuys(state[`${p.id}Left`]) : Math.max(0, p.limit - boughtOf(p));
-    list.push({...p, group:"pass", price:priceOf(p.usd), max});
+    list.push({...passWithin(p, end), group:"pass", price:priceOf(p.usd), max});
   }
   for (const b of BUNDLES) {
     if (!isOnSale(b)) continue;
@@ -671,7 +722,7 @@ function maxUnitsForBudget(items, B, step){
 }
 
 function splitItems(items){
-  const live = items.filter(it => it.max > 0 && usablePulls(it) > 0);
+  const live = items.flatMap(it => splitFirstCopy(it, it.max).map(({o, q}) => ({...o, max:q}))).filter(it => it.max > 0 && usablePulls(it) > 0);
   const needsCombo = it => usableTickets(it) > 0 || (state.preferLimited && isLimitedTime(it));
   return {comboItems: live.filter(needsCombo), flexItems: live.filter(it => !needsCombo(it))};
 }
@@ -679,29 +730,32 @@ function splitItems(items){
 const addVec = (a, b, n) => ({u:a.u + b.u*n, c:a.c + b.c*n, g:a.g + b.g*n});
 const vecKey = v => `${v.c}|${v.g}|${v.u}`;
 
-function withItem(combo, it, n){
+function withItem(combo, it, n, costOf){
   if (!n) return combo;
   return {
-    ...addVec(combo, it, n), price:combo.price + it.price*n,
+    ...addVec(combo, it, n), cost:combo.cost + costOf(it)*n,
     limited: isLimitedTime(it) ? addVec(combo.limited, it, n) : combo.limited,
     prev:combo, id:it.id, n,
   };
 }
 
-function cheapestCombos(comboItems){
+function cheapestCombos(comboItems, costOf, keyOf){
   const none = {u:0, c:0, g:0};
-  const keyOf = combo => vecKey(combo) + (state.preferLimited ? `/${vecKey(combo.limited)}` : "");
-  let combos = [{...none, price:0, limited:none}];
+  let combos = [{...none, cost:0, limited:none}];
   for (const it of comboItems) {
     const byContents = new Map();
     for (const combo of combos) for (let n = 0; n <= it.max; n++) {
-      const next = withItem(combo, it, n), key = keyOf(next), seen = byContents.get(key);
-      if (!seen || next.price < seen.price) byContents.set(key, next);
+      const next = withItem(combo, it, n, costOf), key = keyOf(next), seen = byContents.get(key);
+      if (!seen || next.cost < seen.cost) byContents.set(key, next);
     }
     combos = [...byContents.values()];
   }
   return combos;
 }
+
+const weightedPrice = it => state.preferLimited && isLimitedTime(it) ? it.price * LIMITED_PRICE_WEIGHT : it.price;
+const limitedKey = combo => vecKey(combo) + (state.preferLimited ? `/${vecKey(combo.limited)}` : "");
+const limitedBonus = combo => state.preferLimited ? pullUnits(combo.limited) * (1 / LIMITED_PRICE_WEIGHT - 1) : 0;
 
 function comboQty(combo){
   const qty = {};
@@ -728,12 +782,10 @@ function routeForPulls(items){
     return Math.max(0, Math.ceil(short * PULL_UNITS - h.u - v.u));
   };
   let best = null;
-  for (const combo of cheapestCombos(comboItems)) {
+  for (const combo of cheapestCombos(comboItems, weightedPrice, vecKey)) {
     const need = unitsShort(combo);
-    const cost = combo.price + flex.cost(need);
-    if (cost === Infinity) continue;
-    const rank = [state.preferLimited ? -unitsShort(combo.limited) : 0, -cost];
-    if (!best || ranksHigher(rank, best.rank)) best = {rank, combo, need};
+    const cost = combo.cost + flex.cost(need);
+    if (cost < (best?.cost ?? Infinity)) best = {cost, combo, need};
   }
   return best && {...comboQty(best.combo), ...flex.qty(best.need)};
 }
@@ -745,12 +797,12 @@ function routeForBudget(items){
   const step = priceStep(items, B);
   const flex = maxUnitsForBudget(affordable, B, step);
   let best = null;
-  for (const combo of cheapestCombos(comboItems)) {
-    if (combo.price > B) continue;
-    const rank = [state.preferLimited ? pullUnits(combo.limited) : 0, pullUnits(combo) + flex.units(B - combo.price), -combo.price];
+  for (const combo of cheapestCombos(comboItems, it => it.price, limitedKey)) {
+    if (combo.cost > B) continue;
+    const rank = [pullUnits(combo) + limitedBonus(combo) + flex.units(B - combo.cost), -combo.cost];
     if (!best || ranksHigher(rank, best.rank)) best = {rank, combo};
   }
-  return best ? {...comboQty(best.combo), ...flex.qty(B - best.combo.price)} : {};
+  return best ? {...comboQty(best.combo), ...flex.qty(B - best.combo.cost)} : {};
 }
 
 function effScale(items){
@@ -795,7 +847,10 @@ function cardExtras(o){
 }
 
 function cardNote(o){
+  const end = countUntil();
+  if (end && o.id === "monthly") return t("monthlyByBannerEnd", {d:saleEndText(end), n:o.contents.dust / MONTHLY_DAILY_DUST, m:o.laterContents.dust / MONTHLY_DAILY_DUST});
   if (isDailyCard(o)) return t(`${o.id}Note`);
+  if (end && o.id === "elite" && grantLevelBy(end) < GRANT_TOP_LEVEL) return t("eliteByBannerEnd", {d:saleEndText(end), n:grantLevelBy(end)});
   if (o.id === "elite") return t("eliteNote", {royal:money(priceOf("14.99"))});
   return "";
 }
@@ -902,11 +957,26 @@ function allocation(tot){
   return {tix, flexPulls, toT, toD};
 }
 
+const tickKey = r => `${r.o.id}${r.o.tag || ""}x${r.q}`;
+const isTicked = r => !!state.ticked[tickKey(r)];
+
+function forgetTicksNotIn(rows){
+  state.ticked = Object.fromEntries(rows.filter(isTicked).map(r => [tickKey(r), true]));
+}
+
+function cartBar(rows){
+  const costOf = list => list.reduce((acc, r) => acc + r.o.price * r.q, 0);
+  const all = rows.every(isTicked);
+  return `<div class="cart"><label><input type="checkbox" id="tickAll"${all ? " checked" : ""}>${t(all ? "unselectAll" : "selectAll")}</label>
+    <span class="note">${t("cartLeft", {done:money(costOf(rows.filter(isTicked))), left:money(costOf(rows.filter(r => !isTicked(r))))})}</span></div>`;
+}
+
 function renderResult(items){
   const byId = Object.fromEntries(items.map(o => [o.id, o]));
   const qty = state.mode === "custom" ? state.custom : ROUTE;
-  const rows = Object.entries(qty || {}).filter(([id, q]) => q > 0 && byId[id]).map(([id, q]) => ({o:byId[id], q}))
+  const rows = Object.entries(qty || {}).filter(([id, q]) => q > 0 && byId[id]).flatMap(([id, q]) => splitFirstCopy(byId[id], q))
     .sort((a, b) => perPull(a.o) - perPull(b.o));
+  forgetTicksNotIn(rows);
   const tot = totalsOf(rows);
   const a = allocation(tot);
   const spare = a.flexPulls - a.toT - a.toD;
@@ -918,15 +988,16 @@ function renderResult(items){
   if (spare > 0 || state.mode !== "pulls") tiles.push(tile(fmt(spare), t(state.mode === "pulls" ? "spare" : "flexEither")));
   tiles.push(tile(tot.bought ? `${money(tot.cost / tot.bought)} <span class="rate">${relativeValue(tot.cost / tot.bought)}</span>` : "—", t("avg")));
   const head = state.mode === "pulls" && ROUTE === null ? `<p class="warn">${t("cantReach")}</p>` : "";
-  const table = rows.length ? `<table><tr><th>${t("thBuy")}</th><th class="n">${t("thQty")}</th><th class="n">${t("thPulls")}</th><th class="n">${t("thCost")}</th><th class="n">${t("thPer")}</th><th class="n">%</th></tr>${rows.map(r =>
-    `<tr><td>${itemName(r.o)}${r.o.tag ? `<span class="pill">${t(r.o.tag)}</span>` : ""}${limitedPill(r.o, false)}</td><td class="n">${r.q}</td><td class="n">${(usablePulls(r.o)*r.q).toFixed(1)}</td><td class="n">${money(r.o.price*r.q)}</td><td class="n">${money(perPull(r.o))}</td><td class="n rate">${relativeValue(perPull(r.o))}</td></tr>`).join("")}</table>`
+  const table = rows.length ? `${cartBar(rows)}<table><tr><th></th><th>${t("thBuy")}</th><th class="n">${t("thQty")}</th><th class="n">${t("thPulls")}</th><th class="n">${t("thCost")}</th><th class="n">${t("thPer")}</th><th class="n">%</th></tr>${rows.map(r =>
+    `<tr${isTicked(r) ? ` class="ticked"` : ""}><td class="tick"><input type="checkbox" data-tick="${tickKey(r)}" aria-label="${itemName(r.o)}"${isTicked(r) ? " checked" : ""}></td><td>${itemName(r.o)}${r.o.tag ? `<span class="pill">${t(r.o.tag)}</span>` : ""}${limitedPill(r.o, false)}</td><td class="n">${r.q}</td><td class="n">${(usablePulls(r.o)*r.q).toFixed(1)}</td><td class="n">${money(r.o.price*r.q)}</td><td class="n">${money(perPull(r.o))}</td><td class="n rate">${relativeValue(perPull(r.o))}</td></tr>`).join("")}</table>`
     : `<p class="note">${t(state.mode === "custom" ? "customHint" : "nothing")}</p>`;
   const leftover = Math.round((tot.u - a.flexPulls * PULL_UNITS) * UNIT);
-  const monthlyDays = (qty?.monthly || 0) * MONTHLY_DAYS;
+  const monthlyDays = rows.filter(r => r.o.id === "monthly").reduce((acc, r) => acc + r.o.contents.dust / MONTHLY_DAILY_DUST * r.q, 0);
   $("result").innerHTML = head + `<div class="totals">${tiles.join("")}</div>${table}
     ${leftover ? `<p class="note">${t("leftover", {n:fmt(leftover)})}</p>` : ""}
-    ${monthlyDays ? `<p class="note">${t("monthlyDays", {n:monthlyDays})}</p>` : ""}
+    ${monthlyDays ? `<p class="note">${t(countUntil() ? "monthlyDaysByBannerEnd" : "monthlyDays", {n:monthlyDays})}</p>` : ""}
     ${state.mode === "custom" && rows.length ? `<button class="clear" id="clearCustom">${t("clear")}</button>` : ""}`;
+  if ($("tickAll")) $("tickAll").indeterminate = rows.some(isTicked) && !rows.every(isTicked);
 }
 
 function compute(){
@@ -993,6 +1064,9 @@ function render(){
   $("goalDWrap").style.display = state.mode === "pulls" && wantD() ? "" : "none";
   $("preferLimited").checked = state.preferLimited;
   $("preferLimitedWrap").hidden = state.mode === "custom";
+  $("thisBanner").checked = state.thisBanner;
+  $("thisBannerWrap").hidden = !bannerEnd();
+  $("thisBannerHint").textContent = bannerEnd() ? t("hintThisBanner", {d:saleEndText(bannerEnd())}) : "";
   $("haveNote").hidden = state.mode !== "pulls";
   $("goalBWrap").style.display = state.mode === "budget" ? "" : "none";
   $("goalBLabel").textContent = t("goalB", {cur:cur().symbol});
@@ -1022,6 +1096,9 @@ document.addEventListener("change", e => {
   if (el.dataset.first) { if (el.checked) state.firstUsed[el.dataset.first] = true; else delete state.firstUsed[el.dataset.first]; }
   else if (el.dataset.daysLeft) state[`${el.dataset.daysLeft}Left`] = Math.min(MONTHLY_MAX_DAYS, num(el));
   else if (el.dataset.bought) state.bought[el.dataset.bought] = num(el);
+  else if (el.dataset.tick) { if (el.checked) state.ticked[el.dataset.tick] = true; else delete state.ticked[el.dataset.tick]; }
+  else if (el.id === "tickAll") document.querySelectorAll("[data-tick]").forEach(box => { state.ticked[box.dataset.tick] = el.checked; });
+  else if (el.id === "thisBanner") state.thisBanner = el.checked;
   else if (el.id === "preferLimited") state.preferLimited = el.checked;
   else if (el.id === "haveCur") state.have.cur = num(el);
   else if (el.id === "haveCer") state.have.cer = num(el);
