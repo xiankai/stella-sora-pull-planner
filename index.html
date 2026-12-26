@@ -59,6 +59,8 @@ input[type=number].big{width:150px;font-size:18px;font-weight:600}
 .card .stepper{display:flex;align-items:center;gap:6px;margin-top:4px}
 .card .stepper button{width:28px;height:28px;border-radius:8px;border:1px solid var(--line);background:var(--panel2);font:inherit;cursor:pointer}
 .card .stepper span{min-width:22px;text-align:center;font-weight:700}
+.tip{position:relative;cursor:help}
+.tip:is(:hover,:focus)::after{content:attr(data-tip);position:absolute;left:0;top:calc(100% + 5px);z-index:5;width:max-content;max-width:180px;padding:5px 9px;border-radius:8px;background:var(--ink);color:#fff;font-size:12px;font-weight:500;line-height:1.35;letter-spacing:0;white-space:normal}
 .picks{max-width:100%;display:inline-flex;flex:none;align-self:flex-start;border:1px solid var(--line);border-radius:8px;overflow:hidden}
 .picks button{border:0;border-left:1px solid var(--line);background:var(--panel2);width:32px;min-width:0;padding:0;height:30px;font:inherit;color:var(--ink);cursor:pointer}
 .picks button:first-child{border-left:0}
@@ -89,6 +91,7 @@ details.foot a{color:var(--acc)}
 .pill{display:inline-block;font-size:11px;border-radius:999px;padding:1px 7px;background:var(--panel2);border:1px solid var(--line);color:var(--dim);margin-left:4px}
 button.clear{border:1px solid var(--line);background:#fff;border-radius:999px;padding:5px 12px;font:inherit;font-size:13px;cursor:pointer}
 @media (max-width:560px){h1{font-size:22px}.cards{grid-template-columns:repeat(2,minmax(0,1fr))}.card>.pill.limited{font-size:10px;padding:1px 6px;letter-spacing:-.02em;white-space:nowrap}#result th,#result td{padding-left:4px;padding-right:4px;font-size:12px}}
+@media (max-width:560px){.tip:is(:hover,:focus)::after{max-width:110px}}
 @media (max-width:380px){.card>.pill.limited{white-space:normal;border-radius:10px}}
 .row.goal{align-items:flex-end;margin-top:12px}
 #preferLimitedWrap,#thisBannerWrap{margin:12px 0}
@@ -834,10 +837,13 @@ function contentsList({contents:c, extras = []}){
 const daysText = n => new Intl.NumberFormat(state.lang, {style:"unit", unit:"day", unitDisplay:"long"}).format(n);
 const daysUntil = date => Math.max(1, Math.ceil((date - new Date()) / 86400000));
 
+const tipAttrs = text => ` tabindex="0" data-tip="${text}"`;
+
 function limitedPill(o, withTimeLeft){
   if (!isLimitedTime(o)) return "";
   const left = withTimeLeft && o.ends ? ` · ${t("timeLeft", {d:daysText(daysUntil(o.ends))})}` : "";
-  return `<span class="pill limited">${t("limitedTag")}${left}</span>`;
+  const tip = left && tipAttrs(t("saleUntil", {d:saleEndText(o.ends)}));
+  return `<span class="pill limited${tip ? " tip" : ""}"${tip}>${t("limitedTag")}${left}</span>`;
 }
 
 const ticketLabel = () => ({trekker:nm("cerulean"), disc:nm("gold"), both:t("limitedTicket")})[state.banner];
@@ -846,13 +852,19 @@ const smallInput = (attrs, value, width) => `<input type="number" ${attrs} min="
 
 let ROUTE = {};
 
+const MAX_QUICK_PICK = 3;
+const hasQuickPicks = o => o.limit <= MAX_QUICK_PICK;
 const picksHtml = (attr, max, value, label) => `<div class="picks" role="group" aria-label="${label}">${Array.from({length:max + 1}, (_, n) =>
   `<button type="button" ${attr} data-n="${n}" aria-pressed="${n === value}"${n === value ? ' class="on"' : ""}>${n}</button>`).join("")}</div>`;
+
+const boughtInput = o => hasQuickPicks(o)
+  ? picksHtml(`data-bought="${boughtKey(o)}"`, o.limit, boughtOf(o), t("alreadyBought"))
+  : smallInput(`data-bought="${boughtKey(o)}" max="${o.limit}"`, boughtOf(o), 60);
 
 function cardExtras(o){
   const extra = [];
   if (isDailyCard(o)) extra.push(`<label class="opt">${t("daysLeft")} ${smallInput(`data-days-left="${o.id}" max="${MONTHLY_MAX_DAYS}"`, state[`${o.id}Left`], 70)}</label>`);
-  if (o.limit != null) extra.push(`<div class="opt">${t("alreadyBought")} ${picksHtml(`data-bought="${boughtKey(o)}"`, o.limit, boughtOf(o), t("alreadyBought"))}</div>`);
+  if (o.limit != null) extra.push(`<div class="opt"><span class="tip" tabindex="0" data-tip="${t(o.period)}">${t("alreadyBought")}</span> ${boughtInput(o)}</div>`);
   return extra.join("");
 }
 
@@ -876,7 +888,6 @@ const pullsLine = o => {
   const pp = perPull(o);
   return `<div class="val">${t("pullsEq", {n:usablePulls(o).toFixed(1)})}${isFinite(pp) ? ` · ${t("perPull", {p:money(pp)})}` : ""}</div>`;
 };
-const MAX_QUICK_PICK = 3;
 const quantityHtml = (o, q) => o.max <= MAX_QUICK_PICK ? picksHtml(`data-pick="${o.id}"`, o.max, q, t("thQty")) : stepperHtml(o.id, q);
 const stepperHtml = (id, q) => `<div class="stepper"><button type="button" data-dec="${id}">−</button><span>${q}</span><button type="button" data-inc="${id}">+</button></div>`;
 const plannedQty = () => (state.mode === "custom" ? state.custom : ROUTE) || {};
@@ -940,8 +951,7 @@ function renderShop(items){
         <ul class="contents">${contentsList(o).map(x => `<li>${x}</li>`).join("")}</ul>
         ${pullsLine(o)}
         ${note ? `<div class="limit">${note}</div>` : ""}
-        ${capped ? `<div class="limit">${o.max <= 0 ? t("noneLeft") : t("canBuy", {n:o.max})}${o.period ? ` (${t(o.period)})` : ""}</div>` : ""}
-        ${o.ends ? `<div class="limit">${t("saleUntil", {d:saleEndText(o.ends)})}</div>` : ""}
+        ${capped && !hasQuickPicks(o) ? `<div class="limit">${o.max <= 0 ? t("noneLeft") : t("canBuy", {n:o.max})}${o.period ? ` (${t(o.period)})` : ""}</div>` : ""}
         ${cardExtras(o)}
         <div class="price">${money(o.price)}</div>
         ${stepper}
@@ -1110,6 +1120,7 @@ document.addEventListener("change", e => {
   const el = e.target;
   if (el.dataset.first) { if (el.checked) state.firstUsed[el.dataset.first] = true; else delete state.firstUsed[el.dataset.first]; }
   else if (el.dataset.daysLeft) state[`${el.dataset.daysLeft}Left`] = Math.min(MONTHLY_MAX_DAYS, num(el));
+  else if (el.dataset.bought) state.bought[el.dataset.bought] = num(el);
   else if (el.dataset.tick) { if (el.checked) state.ticked[el.dataset.tick] = true; else delete state.ticked[el.dataset.tick]; }
   else if (el.id === "tickAll") document.querySelectorAll("[data-tick]").forEach(box => { state.ticked[box.dataset.tick] = el.checked; });
   else if (el.id === "thisBanner") state.thisBanner = el.checked;
