@@ -61,6 +61,11 @@ input[type=number].big{width:150px;font-size:18px;font-weight:600}
 .card .stepper span{min-width:22px;text-align:center;font-weight:700}
 .card .opt{font-size:12px;color:var(--dim);display:flex;align-items:center;gap:5px}
 .card.off{opacity:.45}
+.card.limited{border-top:4px solid var(--gold);padding-top:9px;background:linear-gradient(180deg,#fff6df 0,#fff 90px)}
+.pill.limited{background:var(--gold);border-color:var(--gold);color:#3d2a00;font-weight:700}
+.card>.pill.limited{align-self:flex-start;margin-left:0}
+.card .contents{margin:0;padding-left:16px;font-size:13px;color:var(--dim)}
+.card .contents li::first-letter{text-transform:uppercase}
 .check{display:flex;align-items:center;gap:8px;cursor:pointer}
 .check input{width:16px;height:16px;flex:none;accent-color:var(--acc)}
 .check span{display:flex;flex-direction:column;line-height:1.25}
@@ -79,7 +84,7 @@ details.foot{margin-top:18px;font-size:13px;color:var(--dim)}
 details.foot a{color:var(--acc)}
 .pill{display:inline-block;font-size:11px;border-radius:999px;padding:1px 7px;background:var(--panel2);border:1px solid var(--line);color:var(--dim);margin-left:4px}
 button.clear{border:1px solid var(--line);background:#fff;border-radius:999px;padding:5px 12px;font:inherit;font-size:13px;cursor:pointer}
-@media (max-width:560px){h1{font-size:22px}.cards{grid-template-columns:1fr 1fr}#result th,#result td{padding-left:4px;padding-right:4px;font-size:12px}}
+@media (max-width:560px){h1{font-size:22px}.cards{grid-template-columns:1fr 1fr}.card>.pill.limited{font-size:10px;padding:1px 6px;letter-spacing:-.02em;white-space:nowrap}#result th,#result td{padding-left:4px;padding-right:4px;font-size:12px}}
 .toggles{display:flex;gap:10px;flex-wrap:wrap}
 .cur{display:flex;align-items:center;gap:6px;color:var(--dim);font-size:13px}
 .cur select{font:inherit;padding:6px 8px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);min-width:130px}
@@ -260,7 +265,7 @@ const T = {
     perPull:"{p}/pull", noTicket:"no {t}", limitedTicket:"limited ticket", pullsEq:"= {n} pulls",
     firstTag:"first-time ×2", afterFirst:"after first", usedBonus:"I've used this bonus",
     daysLeft:"Days left on it", alreadyBought:"Already bought", canBuy:"Can buy {n} more", noneLeft:"None left to buy",
-    perSeason:"per season", perSale:"per Event Sale", perMonth:"per month", perAccount:"once per account", saleUntil:"On sale until {d}",
+    perSeason:"per season", limitedTag:"Limited-time", timeLeft:"{d} left", perSale:"per Event Sale", perMonth:"per month", perAccount:"once per account", saleUntil:"On sale until {d}",
     monthlyNote:"600 Lumina now, then 150 Dust a day for 30 days. Missed days are lost. Stacks to 210 days.",
     ascentNote:"300 Lumina, plus daily stamina items for 30 days. Stacks to 210 days.",
     eliteNote:"Paid track over all 50 tiers. Royal ({royal}) has the same pull rewards plus 10 tiers and a costume, so it never beats Elite on pulls.",
@@ -317,7 +322,7 @@ const T = {
     perPull:"{p}/回", noTicket:"{t}なし", limitedTicket:"限定チケット", pullsEq:"＝{n}回分",
     firstTag:"初回2倍", afterFirst:"2回目以降", usedBonus:"初回ボーナス使用済み",
     daysLeft:"残り日数", alreadyBought:"購入済み", canBuy:"あと{n}回購入可", noneLeft:"購入上限に到達",
-    perSeason:"シーズンごと", perSale:"セールごと", perMonth:"毎月", perAccount:"アカウントごとに1回", saleUntil:"{d}まで販売",
+    perSeason:"シーズンごと", limitedTag:"期間限定", timeLeft:"残り{d}", perSale:"セールごと", perMonth:"毎月", perAccount:"アカウントごとに1回", saleUntil:"{d}まで販売",
     monthlyNote:"購入時に{lumina}600、その後30日間毎日{dust}150。受け取り忘れた日の分は消えます。210日まで重ねて購入可。",
     ascentNote:"購入時に{lumina}300、その後30日間毎日スタミナ系アイテム。210日まで重ねて購入可。",
     eliteNote:"有料トラック全50段階の合計。上位版（{royal}）はガチャ報酬が同じで、10段階分と衣装が付くだけなので、ガチャ単価では上回りません。",
@@ -373,7 +378,7 @@ const T = {
     perPull:"{p}/회", noTicket:"{t} 없음", limitedTicket:"한정 티켓", pullsEq:"= {n}회",
     firstTag:"첫 구매 2배", afterFirst:"첫 구매 이후", usedBonus:"이 보너스를 이미 사용함",
     daysLeft:"남은 일수", alreadyBought:"이미 구매", canBuy:"{n}개 더 구매 가능", noneLeft:"구매 한도 도달",
-    perSeason:"시즌당", perSale:"이벤트 세일당", perMonth:"매월", perAccount:"계정당 1회", saleUntil:"{d}까지 판매",
+    perSeason:"시즌당", limitedTag:"기간 한정", timeLeft:"{d} 남음", perSale:"이벤트 세일당", perMonth:"매월", perAccount:"계정당 1회", saleUntil:"{d}까지 판매",
     monthlyNote:"구매 즉시 {lumina} 600, 이후 30일간 매일 {dust} 150. 놓친 날은 사라집니다. 210일까지 중첩.",
     ascentNote:"구매 즉시 {lumina} 300, 이후 30일간 매일 스태미나 아이템. 210일까지 중첩.",
     eliteNote:"유료 트랙 50단계 전체 합계. 상위 버전({royal})은 뽑기 보상이 같고 10단계와 의상만 추가되므로, 뽑기 단가로는 엘리트보다 낫지 않습니다.",
@@ -429,7 +434,7 @@ const T = {
     perPull:"{p}/抽", noTicket:"無{t}", limitedTicket:"限定券", pullsEq:"＝{n}抽",
     firstTag:"首儲雙倍", afterFirst:"首儲之後", usedBonus:"已用過此加贈",
     daysLeft:"剩餘天數", alreadyBought:"已購買", canBuy:"還能買{n}次", noneLeft:"已達限購",
-    perSeason:"每季", perSale:"每次特賣", perMonth:"每月", perAccount:"每個帳號一次", saleUntil:"販售至{d}",
+    perSeason:"每季", limitedTag:"限時", timeLeft:"剩餘{d}", perSale:"每次特賣", perMonth:"每月", perAccount:"每個帳號一次", saleUntil:"販售至{d}",
     monthlyNote:"購買時得{lumina}600，之後30天每天{dust}150。漏領的天數會消失。最多疊加至210天。",
     ascentNote:"購買時得{lumina}300，之後30天每天領體力道具。最多疊加至210天。",
     eliteNote:"付費路線全50級合計。高級版（{royal}）抽卡獎勵相同，只多10級與服裝，因此以抽卡單價而言不會更划算。",
@@ -485,7 +490,7 @@ const T = {
     perPull:"{p}/抽", noTicket:"无{t}", limitedTicket:"限定券", pullsEq:"＝{n}抽",
     firstTag:"首充双倍", afterFirst:"首充之后", usedBonus:"已用过此赠送",
     daysLeft:"剩余天数", alreadyBought:"已购买", canBuy:"还能买{n}次", noneLeft:"已达限购",
-    perSeason:"每赛季", perSale:"每次特卖", perMonth:"每月", perAccount:"每个账号一次", saleUntil:"售卖至{d}",
+    perSeason:"每赛季", limitedTag:"限时", timeLeft:"剩余{d}", perSale:"每次特卖", perMonth:"每月", perAccount:"每个账号一次", saleUntil:"售卖至{d}",
     monthlyNote:"购买时得{lumina}600，之后30天每天{dust}150。漏领的天数会作废。最多叠加至210天。",
     ascentNote:"购买时得{lumina}300，之后30天每天领体力道具。最多叠加至210天。",
     eliteNote:"付费路线全50级合计。高级版（{royal}）抽卡奖励相同，只多10级和服装，所以按抽卡单价不会更划算。",
@@ -770,13 +775,22 @@ function effScale(items){
 
 const iconsHtml = icons => icons.map(k => `<img src="${ICON[k]}" alt="">`).join("");
 
-function contentsText(c){
+function contentsList(c){
   const parts = [];
   if (c.lumina) parts.push(`${fmt(c.lumina)} ${nm("lumina")}`);
   if (c.dust) parts.push(`${fmt(c.dust)} ${nm("dust")}`);
   for (const k of ["cerulean","gold","sprout","silver","choiceBox"]) if (c[k]) parts.push(`${nm(k)} ×${fmt(c[k])}`);
-  if (c.other) parts.push(t(c.other));
-  return parts.join(" · ");
+  if (c.other) parts.push(...t(c.other).split(/[,、]\s*/));
+  return parts;
+}
+
+const daysText = n => new Intl.NumberFormat(state.lang, {style:"unit", unit:"day", unitDisplay:"long"}).format(n);
+const daysUntil = date => Math.max(1, Math.ceil((date - new Date()) / 86400000));
+
+function limitedPill(o, withTimeLeft){
+  if (!isLimitedTime(o)) return "";
+  const left = withTimeLeft && o.ends ? ` · ${t("timeLeft", {d:daysText(daysUntil(o.ends))})}` : "";
+  return `<span class="pill limited">${t("limitedTag")}${left}</span>`;
 }
 
 const ticketLabel = () => ({trekker:nm("cerulean"), disc:nm("gold"), both:t("limitedTicket")})[state.banner];
@@ -822,7 +836,7 @@ function topupCard(tp, effColor){
   const active = used ? repeat : first;
   const custom = state.mode === "custom";
   const q = (plannedQty()[tp.id + "f"] || 0) + (plannedQty()[tp.id + "r"] || 0);
-  const rateLine = (o, label, cls) => `<div class="val ${cls}"><span class="pill">${t(label)}</span> ${contentsText(o.contents)} · ${relativeValue(perPull(o))}</div>`;
+  const rateLine = (o, label, cls) => `<div class="val ${cls}"><span class="pill">${t(label)}</span> ${contentsList(o.contents).join(" · ")} · ${relativeValue(perPull(o))}</div>`;
   return `<div class="card${q ? " pick" : ""}">
         ${rateBadge(active, effColor)}
         <div class="icons">${iconsHtml(["lumina"])}</div>
@@ -862,11 +876,12 @@ function renderShop(items){
       const capped = o.max !== Infinity;
       const note = cardNote(o);
       const stepper = custom && o.max > 0 ? stepperHtml(o.id, q) : "";
-      return `<div class="card${q ? " pick" : ""}${o.max <= 0 || !isFinite(pp) ? " off" : ""}">
+      return `<div class="card${q ? " pick" : ""}${o.max <= 0 || !isFinite(pp) ? " off" : ""}${isLimitedTime(o) ? " limited" : ""}">
         ${rateBadge(o, effColor)}
         <div class="icons">${iconsHtml(o.icons)}</div>
+        ${limitedPill(o, true)}
         <div class="name">${itemName(o)}${o.tag ? `<span class="pill">${t(o.tag)}</span>` : ""}</div>
-        <div class="val">${contentsText(o.contents)}</div>
+        <ul class="contents">${contentsList(o.contents).map(x => `<li>${x}</li>`).join("")}</ul>
         ${pullsLine(o)}
         ${note ? `<div class="limit">${note}</div>` : ""}
         ${capped ? `<div class="limit">${o.max <= 0 ? t("noneLeft") : t("canBuy", {n:o.max})}${o.period ? ` (${t(o.period)})` : ""}</div>` : ""}
@@ -916,7 +931,7 @@ function renderResult(items){
   tiles.push(tile(tot.bought ? `${money(tot.cost / tot.bought)} <span class="rate">${relativeValue(tot.cost / tot.bought)}</span>` : "—", t("avg")));
   const head = state.mode === "pulls" && ROUTE === null ? `<p class="warn">${t("cantReach")}</p>` : "";
   const table = rows.length ? `<table><tr><th>${t("thBuy")}</th><th class="n">${t("thQty")}</th><th class="n">${t("thPulls")}</th><th class="n">${t("thCost")}</th><th class="n">${t("thPer")}</th><th class="n">%</th></tr>${rows.map(r =>
-    `<tr><td>${itemName(r.o)}${r.o.tag ? `<span class="pill">${t(r.o.tag)}</span>` : ""}</td><td class="n">${r.q}</td><td class="n">${(usablePulls(r.o)*r.q).toFixed(1)}</td><td class="n">${money(r.o.price*r.q)}</td><td class="n">${money(perPull(r.o))}</td><td class="n rate">${relativeValue(perPull(r.o))}</td></tr>`).join("")}</table>`
+    `<tr><td>${itemName(r.o)}${r.o.tag ? `<span class="pill">${t(r.o.tag)}</span>` : ""}${limitedPill(r.o, false)}</td><td class="n">${r.q}</td><td class="n">${(usablePulls(r.o)*r.q).toFixed(1)}</td><td class="n">${money(r.o.price*r.q)}</td><td class="n">${money(perPull(r.o))}</td><td class="n rate">${relativeValue(perPull(r.o))}</td></tr>`).join("")}</table>`
     : `<p class="note">${t(state.mode === "custom" ? "customHint" : "nothing")}</p>`;
   const leftover = Math.round((tot.u - a.flexPulls * PULL_UNITS) * UNIT);
   const monthlyDays = (qty?.monthly || 0) * MONTHLY_DAYS;
