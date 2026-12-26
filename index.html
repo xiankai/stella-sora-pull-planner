@@ -85,6 +85,9 @@ details.foot a{color:var(--acc)}
 .pill{display:inline-block;font-size:11px;border-radius:999px;padding:1px 7px;background:var(--panel2);border:1px solid var(--line);color:var(--dim);margin-left:4px}
 button.clear{border:1px solid var(--line);background:#fff;border-radius:999px;padding:5px 12px;font:inherit;font-size:13px;cursor:pointer}
 @media (max-width:560px){h1{font-size:22px}.cards{grid-template-columns:1fr 1fr}.card>.pill.limited{font-size:10px;padding:1px 6px;letter-spacing:-.02em;white-space:nowrap}#result th,#result td{padding-left:4px;padding-right:4px;font-size:12px}}
+.row.goal{align-items:flex-end;margin-top:12px}
+#preferLimitedWrap{margin:12px 0}
+#preferLimitedWrap[hidden]{display:none}
 .toggles{display:flex;gap:10px;flex-wrap:wrap}
 .cur{display:flex;align-items:center;gap:6px;color:var(--dim);font-size:13px}
 .cur select{font:inherit;padding:6px 8px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);min-width:130px}
@@ -105,41 +108,36 @@ button.clear{border:1px solid var(--line);background:#fff;border-radius:999px;pa
   </header>
 
   <section class="panel">
-    <h2><span class="num">1</span><span data-t="step1"></span></h2>
+    <h2><span class="num">1</span><span data-t="stepShop"></span></h2>
+    <p class="note" data-t="shopNote"></p>
+    <div id="shop"></div>
+  </section>
+
+  <section class="panel">
+    <h2><span class="num">2</span><span data-t="stepPlan"></span></h2>
     <div class="row">
       <div class="seg" id="bannerSeg">
         <button type="button" data-banner="trekker"><img src="img/cerulean.png" alt=""><span data-t="bannerTrekker"></span></button>
         <button type="button" data-banner="disc"><img src="img/gold-disc.png" alt=""><span data-t="bannerDisc"></span></button>
         <button type="button" data-banner="both"><img src="img/cerulean.png" alt=""><img src="img/gold-disc.png" alt=""><span data-t="bannerBoth"></span></button>
       </div>
-    </div>
-    <p class="note" id="bannerNote"></p>
-    <div class="row">
-      <label class="f"><span data-t="haveCur"></span><input type="number" id="haveCur" min="0" step="10" value="0"></label>
-      <label class="f" id="haveCerWrap"><span data-t="haveCer"></span><input type="number" id="haveCer" min="0" value="0"></label>
-      <label class="f" id="haveGoldWrap"><span data-t="haveGold"></span><input type="number" id="haveGold" min="0" step="30" value="0"></label>
-    </div>
-  </section>
-
-  <section class="panel">
-    <h2><span class="num">2</span><span data-t="step2"></span></h2>
-    <p class="note" data-t="shopNote"></p>
-    <div id="shop"></div>
-  </section>
-
-  <section class="panel">
-    <h2><span class="num">3</span><span data-t="step3"></span></h2>
-    <div class="row">
       <div class="seg" id="modeSeg">
         <button type="button" data-mode="pulls"><span data-t="modePulls"></span></button>
         <button type="button" data-mode="budget"><span data-t="modeBudget"></span></button>
         <button type="button" data-mode="custom"><span data-t="modeCustom"></span></button>
       </div>
+    </div>
+    <p class="note" id="bannerNote"></p>
+    <div class="row goal">
       <label class="f" id="goalTWrap"><span data-t="goalT"></span><input type="number" class="big" id="goalT" min="0" step="10"></label>
       <label class="f" id="goalDWrap"><span data-t="goalD"></span><input type="number" class="big" id="goalD" min="0" step="10"></label>
       <label class="f" id="goalBWrap"><span id="goalBLabel"></span><input type="number" class="big" id="goalB" min="0"></label>
-      <label class="check" id="preferLimitedWrap"><input type="checkbox" id="preferLimited"><span><b data-t="preferLimited"></b><small data-t="hintPreferLimited"></small></span></label>
+      <label class="f"><span data-t="haveCur"></span><input type="number" id="haveCur" min="0" step="10" value="0"></label>
+      <label class="f" id="haveCerWrap"><span data-t="haveCer"></span><input type="number" id="haveCer" min="0" value="0"></label>
+      <label class="f" id="haveGoldWrap"><span data-t="haveGold"></span><input type="number" id="haveGold" min="0" step="30" value="0"></label>
     </div>
+    <p class="note" id="haveNote" data-t="haveNote"></p>
+    <label class="check" id="preferLimitedWrap"><input type="checkbox" id="preferLimited"><span><b data-t="preferLimited"></b><small data-t="hintPreferLimited"></small></span></label>
     <div id="result"></div>
   </section>
 
@@ -254,12 +252,12 @@ const T = {
     language:"Language", currency:"Currency",
     noLocalPrice:"No {cur} App Store price found for: {list}. They're left out of the shop and the plan.", inferredPrice:"{cur} prices at {list} come from another Yostar game (Arknights) at the same US$ price, not from Stella Sora's own list.", localPrices:"{cur} prices", storeDesc:"App Store ({store}) list, read 2026-12-26",
     asof:"Prices checked {date}. Global server only.",
-    step1:"What are you pulling on?", bannerTrekker:"Limited Trekker", bannerDisc:"Limited Disc", bannerBoth:"Both",
+    bannerTrekker:"Limited Trekker", bannerDisc:"Limited Disc", bannerBoth:"Both",
     noteTrekker:"Cerulean Tickets count as pulls; Gold Disc and standard tickets don't. Hard pity is 160 pulls (50/50 on the featured Trekker), and you can pick the featured one at 120 pulls once per banner.",
     noteDisc:"300 Gold Disc is one pull; Cerulean Tickets and standard tickets don't count. The featured disc is guaranteed by 120 pulls (75/25).",
     noteBoth:"Plan for both limited banners at once: Cerulean Tickets go to the Trekker banner, Gold Disc to the Disc banner, and Lumina/Dust covers whichever falls short.",
-    haveCur:"Lumina + Dust you have", haveCer:"Cerulean Tickets you have", haveGold:"Gold Disc you have (300 = 1 pull)",
-    step2:"The shop",
+    haveCur:"Lumina + Dust you have", haveCer:"Cerulean Tickets you have", haveGold:"Gold Disc you have (300 = 1 pull)", haveNote:"Your goal includes the pulls you already have. To plan only extra pulls, leave those at 0.",
+    stepShop:"The shop",
     shopNote:"The % on each card is its pulls per spend, with the 75 {lumina} pack after its first-time bonus as 100%; higher is better. Green is the best third of what you can still buy, red the worst. One pull is 300 Lumina or Dust (either banner), one Cerulean Ticket (Trekker banner) or 300 Gold Disc (Disc banner). Tick a first-time bonus you have already used, and set what you've already bought of capped items.",
     catTopup:"Top-up packs", catPass:"Passes", catBundle:"Event Sale bundles", catSet:"Monthly and newcomer packs",
     perPull:"{p}/pull", noTicket:"no {t}", limitedTicket:"limited ticket", pullsEq:"= {n} pulls",
@@ -270,7 +268,7 @@ const T = {
     ascentNote:"300 Lumina, plus daily stamina items for 30 days. Stacks to 210 days.",
     eliteNote:"Paid track over all 50 tiers. Royal ({royal}) has the same pull rewards plus 10 tiers and a costume, so it never beats Elite on pulls.",
     eliteOther:"★5 disc choice, materials", heartfeltOther:"2 gift items", celebrationOther:"avatar, Dorra", trekkerOther:"★4 Trekker choice", welcomeOther:"★4 disc choice, materials",
-    step3:"Your plan", modePulls:"Reach a pull count", modeBudget:"Spend a budget", modeCustom:"Pick myself",
+    stepPlan:"Your plan", modePulls:"Reach a pull count", modeBudget:"Spend a budget", modeCustom:"Pick myself",
     preferLimited:"Prefer limited-time packs", hintPreferLimited:"Buys Event Sale packs and the Startup Grant first, even when others cost less per pull",
     goalT:"Trekker pulls you want", goalD:"Disc pulls you want", goalB:"Budget ({cur})",
     totalSpend:"total spend", trekkerPulls:"Trekker pulls", discPulls:"Disc pulls",
@@ -311,12 +309,12 @@ const T = {
     language:"言語", currency:"通貨",
     noLocalPrice:"{cur}のApp Store価格が見つからない商品：{list}。ショップとプランから除外しています。", inferredPrice:"{cur}の{list}の価格は、同じUS$価格の別のYostarゲーム（アークナイツ）から推定しています。", localPrices:"{cur}の価格", storeDesc:"App Store（{store}）の一覧、2026-12-26確認",
     asof:"価格確認日：{date}。グローバル版のみ。",
-    step1:"どのガチャを引く？", bannerTrekker:"限定巡遊者", bannerDisc:"限定ロスレコ", bannerBoth:"両方",
+    bannerTrekker:"限定巡遊者", bannerDisc:"限定ロスレコ", bannerBoth:"両方",
     noteTrekker:"{cerulean}は1枚で1回。{gold}と恒常チケットは含みません。天井は160回（ピックアップ巡遊者は50/50）、120回で1度だけピックアップを選択できます。",
     noteDisc:"{gold}300で1回。{cerulean}と恒常チケットは含みません。ピックアップロスレコは120回までに確定（75/25）。",
     noteBoth:"両方の限定ガチャをまとめて計画：{cerulean}は巡遊者ガチャ、{gold}はロスレコガチャへ。足りない方を{lumina}/{dust}で補います。",
-    haveCur:"手持ちの{lumina}＋{dust}", haveCer:"手持ちの{cerulean}", haveGold:"手持ちの{gold}（300で1回）",
-    step2:"ショップ",
+    haveCur:"手持ちの{lumina}＋{dust}", haveCer:"手持ちの{cerulean}", haveGold:"手持ちの{gold}（300で1回）", haveNote:"目標回数には手持ち分も含みます。追加で引きたい回数だけを計画するなら、手持ちは0のままにしてください。",
+    stepShop:"ショップ",
     shopNote:"カード右上の%は、購入額あたりのガチャ回数の効率です（初回ボーナス使用後の{lumina}75パック＝100%、高いほどお得）。購入可能な中で効率の良い3分の1が緑、悪い3分の1が赤。1回＝{lumina}/{dust}300（どちらのガチャでも可）、{cerulean}1枚（巡遊者ガチャ）、{gold}300（ロスレコガチャ）。使用済みの初回ボーナスにチェックを入れ、上限のある商品は購入済み数を入力してください。",
     catTopup:"チャージパック", catPass:"パス", catBundle:"イベントセール", catSet:"月間・新人パック",
     perPull:"{p}/回", noTicket:"{t}なし", limitedTicket:"限定チケット", pullsEq:"＝{n}回分",
@@ -327,7 +325,7 @@ const T = {
     ascentNote:"購入時に{lumina}300、その後30日間毎日スタミナ系アイテム。210日まで重ねて購入可。",
     eliteNote:"有料トラック全50段階の合計。上位版（{royal}）はガチャ報酬が同じで、10段階分と衣装が付くだけなので、ガチャ単価では上回りません。",
     eliteOther:"★5ロスレコ選択、育成素材", heartfeltOther:"プレゼント2個", celebrationOther:"アイコン、ドラ", trekkerOther:"★4巡遊者選択", welcomeOther:"★4ロスレコ選択、育成素材",
-    step3:"プラン", modePulls:"回数を指定", modeBudget:"予算を指定", modeCustom:"自分で選ぶ",
+    stepPlan:"プラン", modePulls:"回数を指定", modeBudget:"予算を指定", modeCustom:"自分で選ぶ",
     preferLimited:"期間限定パックを優先", hintPreferLimited:"1回あたりが割高でも、イベントセールと事業支援を先に購入",
     goalT:"巡遊者ガチャの回数", goalD:"ロスレコガチャの回数", goalB:"予算（{cur}）",
     totalSpend:"合計金額", trekkerPulls:"巡遊者ガチャ", discPulls:"ロスレコガチャ",
@@ -367,12 +365,12 @@ const T = {
     language:"언어", currency:"통화",
     noLocalPrice:"{cur} App Store 가격을 찾지 못한 상품: {list}. 상점과 플랜에서 제외했습니다.", inferredPrice:"{cur}의 {list} 가격은 같은 US$ 가격의 다른 Yostar 게임(명일방주)에서 추정했습니다.", localPrices:"{cur} 가격", storeDesc:"App Store ({store}) 목록, 2026-12-26 확인",
     asof:"가격 확인일: {date}. 글로벌 서버 전용.",
-    step1:"어떤 배너를 뽑나요?", bannerTrekker:"한정 여행가", bannerDisc:"한정 레코드", bannerBoth:"둘 다",
+    bannerTrekker:"한정 여행가", bannerDisc:"한정 레코드", bannerBoth:"둘 다",
     noteTrekker:"{cerulean} 1장이 1회입니다. {gold}와 상시 티켓은 포함하지 않습니다. 천장은 160회(픽업 여행가 50/50)이며, 배너마다 한 번 120회에 픽업을 선택할 수 있습니다.",
     noteDisc:"{gold} 300이 1회입니다. {cerulean}과 상시 티켓은 포함하지 않습니다. 픽업 레코드는 120회 안에 확정(75/25).",
     noteBoth:"두 한정 배너를 함께 계획합니다. {cerulean}은 여행가 배너, {gold}는 레코드 배너에 쓰고, 부족한 쪽은 {lumina}/{dust}로 채웁니다.",
-    haveCur:"보유 {lumina} + {dust}", haveCer:"보유 {cerulean}", haveGold:"보유 {gold} (300 = 1회)",
-    step2:"상점",
+    haveCur:"보유 {lumina} + {dust}", haveCer:"보유 {cerulean}", haveGold:"보유 {gold} (300 = 1회)", haveNote:"목표 횟수에는 보유분도 포함됩니다. 추가로 뽑을 횟수만 계획하려면 보유분을 0으로 두세요.",
+    stepShop:"상점",
     shopNote:"카드 오른쪽 위 %는 지출 대비 뽑기 효율입니다(첫 구매 보너스를 쓴 뒤의 {lumina} 75 팩 = 100%, 높을수록 이득). 아직 살 수 있는 것 중 효율이 가장 좋은 3분의 1이 초록, 가장 나쁜 3분의 1이 빨강입니다. 1회 = {lumina}/{dust} 300(어느 배너든 가능), {cerulean} 1장(여행가 배너), {gold} 300(레코드 배너). 이미 쓴 첫 구매 보너스는 체크하고, 구매 제한이 있는 상품은 이미 산 개수를 입력하세요.",
     catTopup:"충전 팩", catPass:"패스", catBundle:"이벤트 세일 번들", catSet:"월간·신규 패키지",
     perPull:"{p}/회", noTicket:"{t} 없음", limitedTicket:"한정 티켓", pullsEq:"= {n}회",
@@ -383,7 +381,7 @@ const T = {
     ascentNote:"구매 즉시 {lumina} 300, 이후 30일간 매일 스태미나 아이템. 210일까지 중첩.",
     eliteNote:"유료 트랙 50단계 전체 합계. 상위 버전({royal})은 뽑기 보상이 같고 10단계와 의상만 추가되므로, 뽑기 단가로는 엘리트보다 낫지 않습니다.",
     eliteOther:"★5 레코드 선택, 육성 재료", heartfeltOther:"선물 2개", celebrationOther:"아바타, 도라", trekkerOther:"★4 여행가 선택", welcomeOther:"★4 레코드 선택, 육성 재료",
-    step3:"플랜", modePulls:"뽑기 횟수 맞추기", modeBudget:"예산 쓰기", modeCustom:"직접 고르기",
+    stepPlan:"플랜", modePulls:"뽑기 횟수 맞추기", modeBudget:"예산 쓰기", modeCustom:"직접 고르기",
     preferLimited:"기간 한정 패키지 우선", hintPreferLimited:"1회당 더 비싸더라도 이벤트 세일과 창업 지원 패스를 먼저 구매",
     goalT:"원하는 여행가 뽑기 횟수", goalD:"원하는 레코드 뽑기 횟수", goalB:"예산 ({cur})",
     totalSpend:"총 지출", trekkerPulls:"여행가 뽑기", discPulls:"레코드 뽑기",
@@ -423,12 +421,12 @@ const T = {
     language:"語言", currency:"貨幣",
     noLocalPrice:"找不到{cur}的App Store價格：{list}。已從商店與方案中排除。", inferredPrice:"{cur}在{list}的價格取自同一美元價位的另一款Yostar遊戲（明日方舟），並非本遊戲自己的列表。", localPrices:"{cur}價格", storeDesc:"App Store（{store}）列表，2026-12-26查閱",
     asof:"價格確認日期：{date}。僅限國際服。",
-    step1:"要抽哪個卡池？", bannerTrekker:"限定旅人", bannerDisc:"限定唱片", bannerBoth:"兩者",
+    bannerTrekker:"限定旅人", bannerDisc:"限定唱片", bannerBoth:"兩者",
     noteTrekker:"{cerulean}一張抽一次；{gold}與常駐券不計入。保底為160抽（UP旅人50/50），每期卡池可在120抽時自選一次UP角色。",
     noteDisc:"{gold}300抽一次；{cerulean}與常駐券不計入。UP唱片120抽內必得（75/25）。",
     noteBoth:"同時規劃兩個限定卡池：{cerulean}用在旅人池，{gold}用在唱片池，不足的一方由{lumina}/{dust}補上。",
-    haveCur:"持有的{lumina}＋{dust}", haveCer:"持有的{cerulean}", haveGold:"持有的{gold}（300＝1抽）",
-    step2:"商店",
+    haveCur:"持有的{lumina}＋{dust}", haveCer:"持有的{cerulean}", haveGold:"持有的{gold}（300＝1抽）", haveNote:"目標抽數包含已持有的部分。只想規劃額外抽數時，持有數量維持0即可。",
+    stepShop:"商店",
     shopNote:"卡片右上角的%為抽數相對花費的效率（首儲加贈用過後的{lumina}75儲值包＝100%，越高越划算）。在還能購買的項目中，效率最好的三分之一為綠色，最差的三分之一為紅色。1抽＝{lumina}/{dust}300（兩個卡池皆可）、{cerulean}1張（旅人池）或{gold}300（唱片池）。已用過的首儲加贈請打勾，有限購的項目請填已購數量。",
     catTopup:"儲值包", catPass:"通行證", catBundle:"活動特賣禮包", catSet:"每月與新手禮包",
     perPull:"{p}/抽", noTicket:"無{t}", limitedTicket:"限定券", pullsEq:"＝{n}抽",
@@ -439,7 +437,7 @@ const T = {
     ascentNote:"購買時得{lumina}300，之後30天每天領體力道具。最多疊加至210天。",
     eliteNote:"付費路線全50級合計。高級版（{royal}）抽卡獎勵相同，只多10級與服裝，因此以抽卡單價而言不會更划算。",
     eliteOther:"★5唱片自選、養成素材", heartfeltOther:"禮物2個", celebrationOther:"頭像、多拉", trekkerOther:"★4旅人自選", welcomeOther:"★4唱片自選、養成素材",
-    step3:"你的方案", modePulls:"達到抽數", modeBudget:"用完預算", modeCustom:"自己挑",
+    stepPlan:"你的方案", modePulls:"達到抽數", modeBudget:"用完預算", modeCustom:"自己挑",
     preferLimited:"優先限時禮包", hintPreferLimited:"即使每抽較貴，也先買活動特賣禮包與創業補助",
     goalT:"想要的旅人抽數", goalD:"想要的唱片抽數", goalB:"預算（{cur}）",
     totalSpend:"總花費", trekkerPulls:"旅人抽數", discPulls:"唱片抽數",
@@ -479,12 +477,12 @@ const T = {
     language:"语言", currency:"货币",
     noLocalPrice:"找不到{cur}的App Store价格：{list}。已从商店和方案中排除。", inferredPrice:"{cur}在{list}的价格取自同一美元价位的另一款Yostar游戏（明日方舟），并非本游戏自己的列表。", localPrices:"{cur}价格", storeDesc:"App Store（{store}）列表，2026-12-26查阅",
     asof:"价格核对日期：{date}。仅限国际服。",
-    step1:"要抽哪个卡池？", bannerTrekker:"限定旅人", bannerDisc:"限定秘纹", bannerBoth:"两者",
+    bannerTrekker:"限定旅人", bannerDisc:"限定秘纹", bannerBoth:"两者",
     noteTrekker:"{cerulean}一张抽一次；{gold}和常驻券不计入。保底为160抽（UP旅人50/50），每期卡池可在120抽时自选一次UP角色。",
     noteDisc:"{gold}300抽一次；{cerulean}和常驻券不计入。UP秘纹120抽内必得（75/25）。",
     noteBoth:"同时规划两个限定卡池：{cerulean}用在旅人池，{gold}用在秘纹池，不足的一方由{lumina}/{dust}补上。",
-    haveCur:"持有的{lumina}＋{dust}", haveCer:"持有的{cerulean}", haveGold:"持有的{gold}（300＝1抽）",
-    step2:"商店",
+    haveCur:"持有的{lumina}＋{dust}", haveCer:"持有的{cerulean}", haveGold:"持有的{gold}（300＝1抽）", haveNote:"目标抽数包含已持有的部分。只想规划额外抽数时，持有数量保持0即可。",
+    stepShop:"商店",
     shopNote:"卡片右上角的%为抽数相对花费的效率（首充赠送用过后的{lumina}75充值包＝100%，越高越划算）。在还能购买的项目中，效率最好的三分之一为绿色，最差的三分之一为红色。1抽＝{lumina}/{dust}300（两个卡池都可用）、{cerulean}1张（旅人池）或{gold}300（秘纹池）。已用过的首充赠送请打勾，有限购的项目请填已购数量。",
     catTopup:"充值包", catPass:"通行证", catBundle:"活动特卖礼包", catSet:"每月与新手礼包",
     perPull:"{p}/抽", noTicket:"无{t}", limitedTicket:"限定券", pullsEq:"＝{n}抽",
@@ -495,7 +493,7 @@ const T = {
     ascentNote:"购买时得{lumina}300，之后30天每天领体力道具。最多叠加至210天。",
     eliteNote:"付费路线全50级合计。高级版（{royal}）抽卡奖励相同，只多10级和服装，所以按抽卡单价不会更划算。",
     eliteOther:"★5秘纹自选、养成材料", heartfeltOther:"礼物2个", celebrationOther:"头像、多拉", trekkerOther:"★4旅人自选", welcomeOther:"★4秘纹自选、养成材料",
-    step3:"你的方案", modePulls:"达到抽数", modeBudget:"花完预算", modeCustom:"自己选",
+    stepPlan:"你的方案", modePulls:"达到抽数", modeBudget:"花完预算", modeCustom:"自己选",
     preferLimited:"优先限时礼包", hintPreferLimited:"即使每抽更贵，也先买活动特卖礼包和创业补助",
     goalT:"想要的旅人抽数", goalD:"想要的秘纹抽数", goalB:"预算（{cur}）",
     totalSpend:"总花费", trekkerPulls:"旅人抽数", discPulls:"秘纹抽数",
@@ -1005,6 +1003,7 @@ function render(){
   $("goalDWrap").style.display = state.mode === "pulls" && wantD() ? "" : "none";
   $("preferLimited").checked = state.preferLimited;
   $("preferLimitedWrap").hidden = state.mode === "custom";
+  $("haveNote").hidden = state.mode !== "pulls";
   $("goalBWrap").style.display = state.mode === "budget" ? "" : "none";
   $("goalBLabel").textContent = t("goalB", {cur:cur().symbol});
   $("goalB").step = cur().whole ? 100 : 5;
