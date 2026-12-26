@@ -2,6 +2,8 @@
 import json
 import re
 import sys
+import time
+import urllib.error
 import urllib.request
 from datetime import datetime, timezone
 from pathlib import Path
@@ -17,6 +19,7 @@ LANGUAGES = {
 }
 EVENT_SALE_GROUP = 2
 REAL_MONEY = 1
+RETRY_WAITS_SECONDS = [5, 15, 30, 60]
 CONTENT_KEYS = {
     "2": "dust", "3": "lumina", "4": "lumina", "502": "cerulean", "602": "gold",
     "503": "sprout", "603": "silver", "33903": "choiceBox",
@@ -24,9 +27,20 @@ CONTENT_KEYS = {
 PULL_KEYS = {"dust", "lumina", "cerulean", "gold"}
 
 
+def is_temporary(error):
+    return not isinstance(error, urllib.error.HTTPError) or error.code == 429 or error.code >= 500
+
+
 def fetch(path):
-    with urllib.request.urlopen(f"{TABLES}/{path}.json", timeout=60) as response:
-        return json.load(response)
+    for wait in [*RETRY_WAITS_SECONDS, None]:
+        try:
+            with urllib.request.urlopen(f"{TABLES}/{path}.json", timeout=30) as response:
+                return json.load(response)
+        except (urllib.error.URLError, TimeoutError, ConnectionError) as error:
+            if wait is None or not is_temporary(error):
+                raise
+            print(f"{path}: {error}; retrying in {wait}s", file=sys.stderr)
+            time.sleep(wait)
 
 
 def safe(text):
