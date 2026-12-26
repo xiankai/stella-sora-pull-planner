@@ -1,0 +1,52 @@
+name: update-sales
+on:
+  schedule:
+    - cron: "23 5,17 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: update-sales
+
+jobs:
+  update:
+    if: github.server_url == 'https://github.com'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Open a PR when the game table has new Event Sale packs
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          python3 scripts/update-sales.py | tee /tmp/packs.txt
+          if [ -z "$(git status --porcelain -- sales.js)" ]; then exit 0; fi
+          branch="sales-$(sha256sum sales.js | cut -c1-10)"
+          if [ "$(gh pr list --state all --head "$branch" --json number --jq length)" != 0 ]; then
+            echo "$branch already has a PR"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -b "$branch"
+          git add sales.js
+          git commit -m "Update the Event Sale packs"
+          git push --force origin "$branch"
+          {
+            echo "The planner's Event Sale packs now match the current game data table."
+            echo
+            echo "## Problem"
+            echo
+            echo "The [game data table](https://github.com/Hiro420/StellaSoraData/blob/main/EN/bin/MallPackage.json) lists sale packs the planner doesn't have yet."
+            echo
+            echo "## Fix"
+            echo
+            cat /tmp/packs.txt
+            echo
+            echo "Check the packs in game before merging. Local prices for new US\$ price points have to be added to index.html by hand."
+          } > /tmp/body.md
+          gh pr create --base main --head "$branch" --title "Update the Event Sale packs" --body-file /tmp/body.md
