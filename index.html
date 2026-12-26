@@ -43,6 +43,7 @@ input[type=number].big{width:150px;font-size:18px;font-weight:600}
 .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px}
 .card{position:relative;background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:4px}
 .card.pick{border-color:var(--acc);box-shadow:0 0 0 2px #3a8bff40}
+.card .art{width:120px;max-width:calc(100% - 46px);height:auto;aspect-ratio:218/180;border-radius:8px}
 .card .icons{display:flex;gap:2px;align-items:center;min-height:34px}
 .card .icons img{width:32px;height:32px;object-fit:contain}
 .card .icons img:only-child{width:auto;height:40px}
@@ -122,6 +123,10 @@ tr.ticked td:not(.tick){opacity:.5;text-decoration:line-through}
 
   <section class="panel">
     <h2><span class="num">1</span><span data-t="stepShop"></span></h2>
+    <div class="seg" id="namesSeg">
+      <button type="button" data-names="game"><span data-t="namesGame"></span></button>
+      <button type="button" data-names="store"><span data-t="namesStore"></span></button>
+    </div>
     <p class="note" data-t="shopNote"></p>
     <div id="shop"></div>
   </section>
@@ -178,6 +183,18 @@ const GRANT_REWARDS = [
 const BUDGET_DP_MAX_STEPS = 400000;
 
 const ICON = {lumina:"img/lumina.png", dust:"img/dust.png", cerulean:"img/cerulean.png", gold:"img/gold-disc.png", sprout:"img/sprout.png", silver:"img/silver-disc.png", monthly:"img/monthly.png", elite:"img/elite.png"};
+
+const PACK_ART = ["t099", "t299", "t599", "t1199", "t2599", "t4999", "t9999", "monthly", "ascent", "elite", "role", "role_s", "role_l", "disc", "disc_s", "disc_l", "gift", "21_touxiang", "wishTicket", "wishDisc", "webTicket", "webDisc", "startTicket", "startDisc", "startTrekker", "startWelcome"];
+const STORE_NAMES = {
+  monthly:"Everbright Wishes", ascent:"Everbright Wishes: Ascent", elite:"Startup Pass - Elite Grant",
+  role:"Cerulean Ticket Set", role_s:"Ticket Value Set", role_l:"Deluxe Ticket Set",
+  disc:"Gold Disc Set", disc_s:"Disc Value Set", disc_l:"Deluxe Disc Set",
+  gift:"Heartfelt Bundle", touxiang:"Celebration Deal Set",
+  wishTicket:"Wishing: Cerulean Ticket Set", wishDisc:"Wishing: Gold Disc Set",
+  webTicket:"Top-up Ticket Set", webDisc:"Top-up Disc Set",
+  startTicket:"Departure: Cerulean Ticket Set", startDisc:"Departure: Gold Disc Set",
+  startTrekker:"Departure: Trekker Choice Pack", startWelcome:"Departure: Welcome Pack",
+};
 
 const TOPUPS = [
   {id:"t099", usd:"0.99",  base:75,   first:75,   repeat:35},
@@ -264,6 +281,7 @@ const NAMES = {
 
 const T = {
   en:{
+    namesGame:"In-game names", namesStore:"Top-Up Center names", inGameName:"In game: {name}", inStoreName:"Top-Up Center: {name}",
     webOnlyNote:"Sold only in the Yostar Top-Up Center, not in the app stores.",
     docTitle:"Stella Sora Pull Planner (Global)", title:"Stella Sora Pull Planner", tag:"Global",
     language:"Language", currency:"Currency",
@@ -316,10 +334,11 @@ const T = {
       ["Other limited-time packs","US$ or Lumina","Materials, emblems, outfits and other items, no pulls."],
       ["Trekker Boost Bundle, weekly Boost and Tuning packs, newcomer Sprout Ticket Set","US$5.99–11.99","Materials or standard-banner tickets only."],
     ],
-    disclaimer:"Unofficial fan tool, not affiliated with Yostar. Item icons belong to Yostar, via the Stella Sora community wiki. Your inputs stay in this browser.",
+    disclaimer:"Unofficial fan tool, not affiliated with Yostar. Item icons and pack pictures belong to Yostar, via the Stella Sora community wiki and the Yostar Top-Up Center. Your inputs stay in this browser.",
   },
 
   ja:{
+    namesGame:"ゲーム内の名称", namesStore:"Yostarチャージセンターの名称（英語）", inGameName:"ゲーム内：{name}", inStoreName:"チャージセンター：{name}",
     webOnlyNote:"Yostar公式チャージセンター限定。アプリストアでは販売なし。",
     docTitle:"ステラソラ ガチャ単価プランナー（グローバル版）", title:"ステラソラ ガチャ単価プランナー", tag:"グローバル版",
     language:"言語", currency:"通貨",
@@ -372,9 +391,10 @@ const T = {
       ["その他の期間限定パック","US$または{lumina}","育成素材、徽章、衣装などでガチャ価値なし。"],
       ["巡遊者育成バンドル、週間の育成・調律パック、新人{sprout}セット","US$5.99〜11.99","育成素材か恒常ガチャ用チケットのみ。"],
     ],
-    disclaimer:"非公式のファンツールで、Yostarとは関係ありません。アイテムアイコンの権利はYostarに帰属し、ステラソラ有志Wikiから使用しています。入力内容はこのブラウザ内にのみ保存されます。",
+    disclaimer:"非公式のファンツールで、Yostarとは関係ありません。アイテムアイコンの権利はYostarに帰属し、ステラソラ有志WikiとYostar公式チャージセンターから使用しています。入力内容はこのブラウザ内にのみ保存されます。",
   },
   ko:{
+    namesGame:"게임 내 이름", namesStore:"Yostar 충전 센터 이름(영어)", inGameName:"게임 내: {name}", inStoreName:"충전 센터: {name}",
     webOnlyNote:"Yostar 충전 센터 전용. 앱 스토어에서는 팔지 않습니다.",
     docTitle:"스텔라 소라 뽑기 단가 플래너 (글로벌)", title:"스텔라 소라 뽑기 단가 플래너", tag:"글로벌",
     language:"언어", currency:"통화",
@@ -427,9 +447,10 @@ const T = {
       ["그 밖의 기간 한정 패키지","US$ 또는 {lumina}","육성 재료, 휘장, 의상 등으로 뽑기 가치는 없습니다."],
       ["여행가 육성 번들, 주간 육성·튜닝 팩, 신규 {sprout} 세트","US$5.99~11.99","육성 재료나 상시 배너 티켓만 있습니다."],
     ],
-    disclaimer:"비공식 팬 도구이며 Yostar와 관계가 없습니다. 아이템 아이콘의 권리는 Yostar에 있으며 스텔라 소라 커뮤니티 위키에서 가져왔습니다. 입력한 내용은 이 브라우저에만 저장됩니다.",
+    disclaimer:"비공식 팬 도구이며 Yostar와 관계가 없습니다. 아이템 아이콘의 권리는 Yostar에 있으며 스텔라 소라 커뮤니티 위키와 Yostar 충전 센터에서 가져왔습니다. 입력한 내용은 이 브라우저에만 저장됩니다.",
   },
   "zh-TW":{
+    namesGame:"遊戲內名稱", namesStore:"Yostar儲值中心名稱（英文）", inGameName:"遊戲內：{name}", inStoreName:"儲值中心：{name}",
     webOnlyNote:"僅在Yostar官方儲值中心販售，應用程式商店沒有。",
     docTitle:"Stella Sora 抽卡單價計算器（國際服）", title:"Stella Sora 抽卡單價計算器", tag:"國際服",
     language:"語言", currency:"貨幣",
@@ -482,9 +503,10 @@ const T = {
       ["其他限時禮包","US$或{lumina}","養成素材、徽章、服裝等，沒有抽卡價值。"],
       ["旅人養成禮包、每週養成與調校包、新手{sprout}組","US$5.99–11.99","只有養成素材或常駐池禮券。"],
     ],
-    disclaimer:"非官方粉絲工具，與Yostar無關。道具圖示版權屬於Yostar，取自Stella Sora社群維基。你輸入的資料只會存在這個瀏覽器。",
+    disclaimer:"非官方粉絲工具，與Yostar無關。道具圖示版權屬於Yostar，取自Stella Sora社群維基與Yostar儲值中心。你輸入的資料只會存在這個瀏覽器。",
   },
   "zh-CN":{
+    namesGame:"游戏内名称", namesStore:"Yostar充值中心名称（英文）", inGameName:"游戏内：{name}", inStoreName:"充值中心：{name}",
     webOnlyNote:"仅在Yostar官方充值中心售卖，应用商店没有。",
     docTitle:"Stella Sora 抽卡单价计算器（国际服）", title:"Stella Sora 抽卡单价计算器", tag:"国际服",
     language:"语言", currency:"货币",
@@ -537,12 +559,12 @@ const T = {
       ["其他限时礼包","US$或{lumina}","养成材料、徽章、服装等，没有抽卡价值。"],
       ["旅人养成礼包、每周养成与调校包、新手{sprout}组","US$5.99–11.99","只有养成材料或常驻池礼券。"],
     ],
-    disclaimer:"非官方粉丝工具，与Yostar无关。道具图标版权归Yostar所有，取自Stella Sora社区维基。你输入的数据只保存在这个浏览器里。",
+    disclaimer:"非官方粉丝工具，与Yostar无关。道具图标版权归Yostar所有，取自Stella Sora社区维基和Yostar充值中心。你输入的数据只保存在这个浏览器里。",
   },
 };
 
 const STORE_KEY = "stella-sora-pull-planner-v2";
-const state = {lang:null, currency:null, banner:"both", mode:"pulls", goal:{trekker:160, disc:120, budget:{}}, have:{cur:0, cer:0, gold:0}, firstUsed:{}, bought:{}, monthlyLeft:0, ascentLeft:0, preferLimited:false, thisBanner:false, ticked:{}, custom:{}};
+const state = {lang:null, currency:null, names:null, banner:"both", mode:"pulls", goal:{trekker:160, disc:120, budget:{}}, have:{cur:0, cer:0, gold:0}, firstUsed:{}, bought:{}, monthlyLeft:0, ascentLeft:0, preferLimited:false, thisBanner:false, ticked:{}, custom:{}};
 
 const $ = id => document.getElementById(id);
 const num = el => Math.max(0, Math.floor(Number(el.value) || 0));
@@ -610,8 +632,20 @@ function dailyCardMaxBuys(left){
   return left > MONTHLY_REBUY_MAX_LEFT ? 0 : Math.floor((MONTHLY_REBUY_MAX_LEFT - left) / MONTHLY_DAYS) + 1;
 }
 
-function itemName(o){
-  return o.group === "topup" ? `${fmt(o.base)} ${nm("lumina")}` : o.name ? inLang(o.name) : nm(o.id);
+const packKind = o => o.src || o.id.replace(/^\d+_/, "");
+const gameName = o => o.group === "topup" ? `${fmt(o.base)} ${nm("lumina")}` : o.name ? inLang(o.name) : nm(o.id);
+const storeName = o => o.group === "topup" ? `${fmt(o.contents.lumina)} Stellanite Lumina` : STORE_NAMES[packKind(o)] ?? gameName(o);
+const usesStoreNames = () => (state.names ?? (state.lang === "en" ? "store" : "game")) === "store";
+const itemName = o => usesStoreNames() ? storeName(o) : gameName(o);
+
+function nameWithOther(o){
+  const other = usesStoreNames() ? gameName(o) : storeName(o);
+  return other === itemName(o) ? itemName(o) : `<span class="tip" tabindex="0" data-tip="${t(usesStoreNames() ? "inGameName" : "inStoreName", {name:other})}">${itemName(o)}</span>`;
+}
+
+function artHtml(o){
+  const art = [o.id, packKind(o)].find(k => PACK_ART.includes(k));
+  return art ? `<img class="art" src="img/packs/${art}.png" alt="">` : `<div class="icons">${iconsHtml(o.icons)}</div>`;
 }
 
 const shopMonth = () => new Date(Date.now() + 4 * 3600000).toISOString().slice(0, 7);
@@ -894,7 +928,7 @@ const plannedQty = () => (state.mode === "custom" ? state.custom : ROUTE) || {};
 
 function topupOffer(tp, first){
   const contents = {lumina:tp.base + (first ? tp.first : tp.repeat)};
-  return {price:priceOf(tp.usd), contents, ...vectorOf(contents)};
+  return {group:"topup", src:tp.id, base:tp.base, price:priceOf(tp.usd), contents, ...vectorOf(contents)};
 }
 
 function topupCard(tp, effColor){
@@ -906,8 +940,8 @@ function topupCard(tp, effColor){
   const rateLine = (o, label, cls) => `<div class="val ${cls}"><span class="pill">${t(label)}</span> ${contentsList(o).join(" · ")} · ${relativeValue(perPull(o))}</div>`;
   return `<div class="card${q ? " pick" : ""}">
         ${rateBadge(active, effColor)}
-        <div class="icons">${iconsHtml(["lumina"])}</div>
-        <div class="name">${fmt(tp.base)} ${nm("lumina")}</div>
+        ${artHtml(active)}
+        <div class="name">${nameWithOther(active)}</div>
         ${rateLine(first, "firstTag", used ? "gone" : "")}
         ${rateLine(repeat, "afterFirst", "")}
         <div class="val">${t("pullsEq", {n:usablePulls(active).toFixed(1)})}</div>
@@ -945,9 +979,9 @@ function renderShop(items){
       const stepper = custom && o.max > 0 ? quantityHtml(o, q) : "";
       return `<div class="card${q ? " pick" : ""}${o.max <= 0 || !isFinite(pp) ? " off" : ""}${isLimitedTime(o) ? " limited" : ""}">
         ${rateBadge(o, effColor)}
-        <div class="icons">${iconsHtml(o.icons)}</div>
+        ${artHtml(o)}
         ${limitedPill(o, true)}
-        <div class="name">${itemName(o)}${o.tag ? `<span class="pill">${t(o.tag)}</span>` : ""}</div>
+        <div class="name">${nameWithOther(o)}${o.tag ? `<span class="pill">${t(o.tag)}</span>` : ""}</div>
         <ul class="contents">${contentsList(o).map(x => `<li>${x}</li>`).join("")}</ul>
         ${pullsLine(o)}
         ${note ? `<div class="limit">${note}</div>` : ""}
@@ -1037,8 +1071,8 @@ function compute(){
 function unpricedHere(){
   const usd = u => `US$${u}`;
   const out = [];
-  for (const tp of TOPUPS) if (priceOf(tp.usd) == null) out.push(`${fmt(tp.base)} ${nm("lumina")} (${usd(tp.usd)})`);
-  for (const p of [...PASSES, ...SETS]) if (priceOf(p.usd) == null) out.push(`${nm(p.id)} (${usd(p.usd)})`);
+  for (const tp of TOPUPS) if (priceOf(tp.usd) == null) out.push(`${itemName(topupOffer(tp, !state.firstUsed[tp.id]))} (${usd(tp.usd)})`);
+  for (const p of [...PASSES, ...SETS]) if (priceOf(p.usd) == null) out.push(`${itemName(p)} (${usd(p.usd)})`);
   for (const b of BUNDLES) if (isOnSale(b) && priceOf(b.usd) == null) out.push(`${itemName(b)} (${usd(b.usd)})`);
   return out;
 }
@@ -1078,6 +1112,7 @@ function render(){
   $("langSel").value = state.lang; $("curSel").value = state.currency;
   applyLang();
   document.querySelectorAll("#bannerSeg button").forEach(b => b.classList.toggle("on", b.dataset.banner === state.banner));
+  document.querySelectorAll("#namesSeg button").forEach(b => b.classList.toggle("on", (b.dataset.names === "store") === usesStoreNames()));
   document.querySelectorAll("#modeSeg button").forEach(b => b.classList.toggle("on", b.dataset.mode === state.mode));
   $("bannerNote").textContent = t({trekker:"noteTrekker", disc:"noteDisc", both:"noteBoth"}[state.banner]);
   $("haveCerWrap").style.display = wantT() ? "" : "none";
@@ -1102,7 +1137,8 @@ function render(){
 document.addEventListener("click", e => {
   const b = e.target.closest("button");
   if (!b) return;
-  if (b.dataset.banner) state.banner = b.dataset.banner;
+  if (b.dataset.names) state.names = b.dataset.names;
+  else if (b.dataset.banner) state.banner = b.dataset.banner;
   else if (b.dataset.mode) { if (b.dataset.mode === "custom" && state.mode !== "custom" && !Object.keys(state.custom).length) state.custom = {...ROUTE}; state.mode = b.dataset.mode; }
   else if (b.dataset.bought) state.bought[b.dataset.bought] = Number(b.dataset.n);
   else if (b.dataset.pick) { if (Number(b.dataset.n)) state.custom[b.dataset.pick] = Number(b.dataset.n); else delete state.custom[b.dataset.pick]; }
