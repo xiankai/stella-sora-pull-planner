@@ -59,7 +59,11 @@ input[type=number].big{width:150px;font-size:18px;font-weight:600}
 .card .stepper{display:flex;align-items:center;gap:6px;margin-top:4px}
 .card .stepper button{width:28px;height:28px;border-radius:8px;border:1px solid var(--line);background:var(--panel2);font:inherit;cursor:pointer}
 .card .stepper span{min-width:22px;text-align:center;font-weight:700}
-.card .opt{font-size:12px;color:var(--dim);display:flex;align-items:center;gap:5px}
+.picks{max-width:100%;display:inline-flex;flex:none;align-self:flex-start;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.picks button{border:0;border-left:1px solid var(--line);background:var(--panel2);width:32px;min-width:0;padding:0;height:30px;font:inherit;color:var(--ink);cursor:pointer}
+.picks button:first-child{border-left:0}
+.picks button.on{background:var(--acc);color:#fff;font-weight:700}
+.card .opt{font-size:12px;color:var(--dim);display:flex;flex-wrap:wrap;align-items:center;gap:5px}
 .card.off{opacity:.45}
 .card.limited{border-top:4px solid var(--gold);padding-top:9px;background:linear-gradient(180deg,#fff6df 0,#fff 90px)}
 .pill.limited{background:var(--gold);border-color:var(--gold);color:#3d2a00;font-weight:700}
@@ -84,7 +88,8 @@ details.foot{margin-top:18px;font-size:13px;color:var(--dim)}
 details.foot a{color:var(--acc)}
 .pill{display:inline-block;font-size:11px;border-radius:999px;padding:1px 7px;background:var(--panel2);border:1px solid var(--line);color:var(--dim);margin-left:4px}
 button.clear{border:1px solid var(--line);background:#fff;border-radius:999px;padding:5px 12px;font:inherit;font-size:13px;cursor:pointer}
-@media (max-width:560px){h1{font-size:22px}.cards{grid-template-columns:1fr 1fr}.card>.pill.limited{font-size:10px;padding:1px 6px;letter-spacing:-.02em;white-space:nowrap}#result th,#result td{padding-left:4px;padding-right:4px;font-size:12px}}
+@media (max-width:560px){h1{font-size:22px}.cards{grid-template-columns:repeat(2,minmax(0,1fr))}.card>.pill.limited{font-size:10px;padding:1px 6px;letter-spacing:-.02em;white-space:nowrap}#result th,#result td{padding-left:4px;padding-right:4px;font-size:12px}}
+@media (max-width:380px){.card>.pill.limited{white-space:normal;border-radius:10px}}
 .row.goal{align-items:flex-end;margin-top:12px}
 #preferLimitedWrap,#thisBannerWrap{margin:12px 0}
 #preferLimitedWrap[hidden],#thisBannerWrap[hidden]{display:none}
@@ -197,6 +202,8 @@ const isOnSale = b => new Date() >= b.starts && new Date() <= b.ends;
 const SETS = [
   {id:"wishTicket",   usd:"17.99", limit:1, period:"perMonth", icons:["cerulean","lumina"], contents:{cerulean:10, lumina:1200}},
   {id:"wishDisc",     usd:"17.99", limit:1, period:"perMonth", icons:["gold","lumina"], contents:{gold:3000, lumina:1200}},
+  {id:"webTicket",    usd:"11.39", limit:1, period:"perAccount", webOnly:true, icons:["cerulean"], contents:{cerulean:10}},
+  {id:"webDisc",      usd:"11.39", limit:1, period:"perAccount", webOnly:true, icons:["gold"], contents:{gold:3000}},
   {id:"startTicket",  usd:"9.99",  limit:1, period:"perAccount", icons:["cerulean"], contents:{cerulean:10}},
   {id:"startDisc",    usd:"9.99",  limit:1, period:"perAccount", icons:["gold"], contents:{gold:3000}},
   {id:"startTrekker", usd:"4.99",  limit:1, period:"perAccount", icons:["dust"], contents:{dust:900, other:"trekkerOther"}},
@@ -235,25 +242,26 @@ const ZONE_CURRENCY = [
 const LANGS = {en:"English", ja:"日本語", ko:"한국어", "zh-TW":"繁體中文", "zh-CN":"简体中文"};
 
 const NAMES = {
-  en:{lumina:"Lumina", dust:"Dust", cerulean:"Cerulean Ticket", gold:"Gold Disc", sprout:"Sprout Ticket", silver:"Silver Disc", choiceBox:"Deluxe Choice Box",
-    monthly:"Everbright Wishes (Stardust)", ascent:"Everbright Wishes (Ascent)", elite:"Startup Grant: Elite", royal:"Royal",
+  en:{webTicket:"Treasured Collection: Encounter", webDisc:"Treasured Collection: Harmony", lumina:"Lumina", dust:"Dust", cerulean:"Cerulean Ticket", gold:"Gold Disc", sprout:"Sprout Ticket", silver:"Silver Disc", choiceBox:"Deluxe Choice Box",
+    monthly:"Everbright Wishes: Stardust", ascent:"Everbright Wishes: Ascent", elite:"Startup Grant: Elite", royal:"Royal",
     wishTicket:"Wishing: Cerulean Ticket Set", wishDisc:"Wishing: Gold Disc Set",
     startTicket:"Departure: Cerulean Ticket Set", startDisc:"Departure: Gold Disc Set", startTrekker:"Departure: Trekker Choice Bundle", startWelcome:"Departure: Welcome Pack"},
-  ja:{lumina:"星ノ結晶", dust:"星ノ欠片", cerulean:"青空旅券", gold:"煌金レコード", sprout:"オアシス旅券", silver:"閃銀レコード",
+  ja:{webTicket:"チャージセンター限定・巡遊者ガチャパック", webDisc:"チャージセンター限定・ロスレコガチャパック", lumina:"星ノ結晶", dust:"星ノ欠片", cerulean:"青空旅券", gold:"煌金レコード", sprout:"オアシス旅券", silver:"閃銀レコード",
     monthly:"星巡り定期券・星ノ欠片", elite:"事業支援・プレミアムコース", royal:"ミラクルコース",
     ascent:"星巡り定期券・やる気", wishTicket:"今月のオススメ・青空旅券パック", wishDisc:"今月のオススメ・煌金レコードパック", startTicket:"新米魔王・青空旅券パック", startDisc:"新米魔王・煌金レコードパック", startTrekker:"新米魔王・★4巡遊者セレクトパック", startWelcome:"新米魔王・冒険応援パック", choiceBox:"豪華ギフト選択箱"},
-  ko:{lumina:"별의 결정", dust:"별의 파편", cerulean:"하늘 티켓", gold:"골든 디스크", sprout:"새싹 티켓", silver:"실버 디스크",
+  ko:{webTicket:"에디션 선물·만남", webDisc:"에디션 선물·현악", lumina:"별의 결정", dust:"별의 파편", cerulean:"하늘 티켓", gold:"골든 디스크", sprout:"새싹 티켓", silver:"실버 디스크",
     monthly:"별의 소원 택배 - 별의 파편", elite:"창업 지원 패스: 프리미엄 지원금", royal:"럭셔리 지원금",
     ascent:"별의 소원 택배 - 등반", wishTicket:"별의 소원 특선·하늘 티켓 세트", wishDisc:"별의 소원 특선·골든 디스크 세트", startTicket:"여행 시작 한정·하늘 티켓 세트", startDisc:"여행 시작 한정·골든 디스크 세트", startTrekker:"여행 시작 한정·여행가 선택 세트", startWelcome:"여행 시작 한정·특별 할인 세트", choiceBox:"럭셔리 선물 선택 상자"},
-  "zh-TW":{lumina:"星之彩", dust:"星之砂", cerulean:"青空禮券", gold:"燦金閃碟", sprout:"萌芽禮券", silver:"亮銀閃碟", monthly:"盈月星願·星砂", elite:"尊享補貼", royal:"大亨尊享補貼",
+  "zh-TW":{webTicket:"典藏之禮·邂逅", webDisc:"典藏之禮·弦樂", lumina:"星之彩", dust:"星之砂", cerulean:"青空禮券", gold:"燦金閃碟", sprout:"萌芽禮券", silver:"亮銀閃碟", monthly:"盈月星願·星砂", elite:"尊享補貼", royal:"大亨尊享補貼",
     ascent:"盈月星願·攀登", wishTicket:"盈月特選·青空禮券套裝", wishDisc:"盈月特選·燦金閃碟套裝", startTicket:"啟程限定·青空禮券組合", startDisc:"啟程限定·燦金閃碟組合", startTrekker:"啟程限定·自選旅人組合", startWelcome:"啟程限定·特惠組合", choiceBox:"豪華禮物自選盒"},
-  "zh-CN":{lumina:"星之彩", dust:"星之砂", cerulean:"青空礼券", gold:"灿金闪碟", sprout:"萌芽礼券", silver:"亮银闪碟",
+  "zh-CN":{webTicket:"典藏之礼·邂逅", webDisc:"典藏之礼·弦乐", lumina:"星之彩", dust:"星之砂", cerulean:"青空礼券", gold:"灿金闪碟", sprout:"萌芽礼券", silver:"亮银闪碟",
     monthly:"盈月星愿·星砂", elite:"创业激励基金·尊享补贴", royal:"大亨尊享补贴",
     ascent:"盈月星愿·攀登", wishTicket:"盈月特选·青空礼券套装", wishDisc:"盈月特选·灿金闪碟套装", startTicket:"启程限定·青空礼券组合", startDisc:"启程限定·灿金闪碟组合", startTrekker:"启程限定·自选旅人组合", startWelcome:"启程限定·特惠组合", choiceBox:"豪华礼物自选盒"},
 };
 
 const T = {
   en:{
+    webOnlyNote:"Sold only in the Yostar Top-Up Center, not in the app stores.",
     docTitle:"Stella Sora Pull Planner (Global)", title:"Stella Sora Pull Planner", tag:"Global",
     language:"Language", currency:"Currency",
     noLocalPrice:"No {cur} App Store price found for: {list}. They're left out of the shop and the plan.", inferredPrice:"{cur} prices at {list} come from another Yostar game (Arknights) at the same US$ price, not from Stella Sora's own list.", localPrices:"{cur} prices", storeDesc:"App Store ({store}) list, read 2026-12-26",
@@ -304,12 +312,12 @@ const T = {
     unpriced:[
       ["Other limited-time packs","US$ or Lumina","Materials, emblems, outfits and other items, no pulls."],
       ["Trekker Boost Bundle, weekly Boost and Tuning packs, newcomer Sprout Ticket Set","US$5.99–11.99","Materials or standard-banner tickets only."],
-      ["Treasured Collection: 10 {cerulean} / 3,000 {gold}","US$11.39, one each","Sold only in the Yostar Top-Up Center, not in the app stores."],
     ],
     disclaimer:"Unofficial fan tool, not affiliated with Yostar. Item icons belong to Yostar, via the Stella Sora community wiki. Your inputs stay in this browser.",
   },
 
   ja:{
+    webOnlyNote:"Yostar公式チャージセンター限定。アプリストアでは販売なし。",
     docTitle:"ステラソラ ガチャ単価プランナー（グローバル版）", title:"ステラソラ ガチャ単価プランナー", tag:"グローバル版",
     language:"言語", currency:"通貨",
     noLocalPrice:"{cur}のApp Store価格が見つからない商品：{list}。ショップとプランから除外しています。", inferredPrice:"{cur}の{list}の価格は、同じUS$価格の別のYostarゲーム（アークナイツ）から推定しています。", localPrices:"{cur}の価格", storeDesc:"App Store（{store}）の一覧、2026-12-26確認",
@@ -360,11 +368,11 @@ const T = {
     unpriced:[
       ["その他の期間限定パック","US$または{lumina}","育成素材、徽章、衣装などでガチャ価値なし。"],
       ["巡遊者育成バンドル、週間の育成・調律パック、新人{sprout}セット","US$5.99〜11.99","育成素材か恒常ガチャ用チケットのみ。"],
-      ["Treasured Collection：{cerulean}10枚／{gold}3,000","US$11.39、各1回","Yostar公式チャージセンター限定で、アプリストアでは販売なし。"],
     ],
     disclaimer:"非公式のファンツールで、Yostarとは関係ありません。アイテムアイコンの権利はYostarに帰属し、ステラソラ有志Wikiから使用しています。入力内容はこのブラウザ内にのみ保存されます。",
   },
   ko:{
+    webOnlyNote:"Yostar 충전 센터 전용. 앱 스토어에서는 팔지 않습니다.",
     docTitle:"스텔라 소라 뽑기 단가 플래너 (글로벌)", title:"스텔라 소라 뽑기 단가 플래너", tag:"글로벌",
     language:"언어", currency:"통화",
     noLocalPrice:"{cur} App Store 가격을 찾지 못한 상품: {list}. 상점과 플랜에서 제외했습니다.", inferredPrice:"{cur}의 {list} 가격은 같은 US$ 가격의 다른 Yostar 게임(명일방주)에서 추정했습니다.", localPrices:"{cur} 가격", storeDesc:"App Store ({store}) 목록, 2026-12-26 확인",
@@ -415,11 +423,11 @@ const T = {
     unpriced:[
       ["그 밖의 기간 한정 패키지","US$ 또는 {lumina}","육성 재료, 휘장, 의상 등으로 뽑기 가치는 없습니다."],
       ["여행가 육성 번들, 주간 육성·튜닝 팩, 신규 {sprout} 세트","US$5.99~11.99","육성 재료나 상시 배너 티켓만 있습니다."],
-      ["Treasured Collection: {cerulean} 10장 / {gold} 3,000","US$11.39, 각 1회","Yostar 충전 센터 전용으로 앱 스토어에서는 팔지 않습니다."],
     ],
     disclaimer:"비공식 팬 도구이며 Yostar와 관계가 없습니다. 아이템 아이콘의 권리는 Yostar에 있으며 스텔라 소라 커뮤니티 위키에서 가져왔습니다. 입력한 내용은 이 브라우저에만 저장됩니다.",
   },
   "zh-TW":{
+    webOnlyNote:"僅在Yostar官方儲值中心販售，應用程式商店沒有。",
     docTitle:"Stella Sora 抽卡單價計算器（國際服）", title:"Stella Sora 抽卡單價計算器", tag:"國際服",
     language:"語言", currency:"貨幣",
     noLocalPrice:"找不到{cur}的App Store價格：{list}。已從商店與方案中排除。", inferredPrice:"{cur}在{list}的價格取自同一美元價位的另一款Yostar遊戲（明日方舟），並非本遊戲自己的列表。", localPrices:"{cur}價格", storeDesc:"App Store（{store}）列表，2026-12-26查閱",
@@ -470,11 +478,11 @@ const T = {
     unpriced:[
       ["其他限時禮包","US$或{lumina}","養成素材、徽章、服裝等，沒有抽卡價值。"],
       ["旅人養成禮包、每週養成與調校包、新手{sprout}組","US$5.99–11.99","只有養成素材或常駐池禮券。"],
-      ["Treasured Collection：{cerulean}10張／{gold}3,000","US$11.39，各限1次","僅在Yostar官方儲值中心販售，應用程式商店沒有。"],
     ],
     disclaimer:"非官方粉絲工具，與Yostar無關。道具圖示版權屬於Yostar，取自Stella Sora社群維基。你輸入的資料只會存在這個瀏覽器。",
   },
   "zh-CN":{
+    webOnlyNote:"仅在Yostar官方充值中心售卖，应用商店没有。",
     docTitle:"Stella Sora 抽卡单价计算器（国际服）", title:"Stella Sora 抽卡单价计算器", tag:"国际服",
     language:"语言", currency:"货币",
     noLocalPrice:"找不到{cur}的App Store价格：{list}。已从商店和方案中排除。", inferredPrice:"{cur}在{list}的价格取自同一美元价位的另一款Yostar游戏（明日方舟），并非本游戏自己的列表。", localPrices:"{cur}价格", storeDesc:"App Store（{store}）列表，2026-12-26查阅",
@@ -525,7 +533,6 @@ const T = {
     unpriced:[
       ["其他限时礼包","US$或{lumina}","养成材料、徽章、服装等，没有抽卡价值。"],
       ["旅人养成礼包、每周养成与调校包、新手{sprout}组","US$5.99–11.99","只有养成材料或常驻池礼券。"],
-      ["Treasured Collection：{cerulean}10张／{gold}3,000","US$11.39，各限1次","仅在Yostar官方充值中心售卖，应用商店没有。"],
     ],
     disclaimer:"非官方粉丝工具，与Yostar无关。道具图标版权归Yostar所有，取自Stella Sora社区维基。你输入的数据只保存在这个浏览器里。",
   },
@@ -839,10 +846,13 @@ const smallInput = (attrs, value, width) => `<input type="number" ${attrs} min="
 
 let ROUTE = {};
 
+const picksHtml = (attr, max, value, label) => `<div class="picks" role="group" aria-label="${label}">${Array.from({length:max + 1}, (_, n) =>
+  `<button type="button" ${attr} data-n="${n}" aria-pressed="${n === value}"${n === value ? ' class="on"' : ""}>${n}</button>`).join("")}</div>`;
+
 function cardExtras(o){
   const extra = [];
   if (isDailyCard(o)) extra.push(`<label class="opt">${t("daysLeft")} ${smallInput(`data-days-left="${o.id}" max="${MONTHLY_MAX_DAYS}"`, state[`${o.id}Left`], 70)}</label>`);
-  if (o.limit != null) extra.push(`<label class="opt">${t("alreadyBought")} ${smallInput(`data-bought="${boughtKey(o)}" max="${o.limit}"`, boughtOf(o), 60)}</label>`);
+  if (o.limit != null) extra.push(`<div class="opt">${t("alreadyBought")} ${picksHtml(`data-bought="${boughtKey(o)}"`, o.limit, boughtOf(o), t("alreadyBought"))}</div>`);
   return extra.join("");
 }
 
@@ -851,6 +861,7 @@ function cardNote(o){
   if (end && o.id === "monthly") return t("monthlyByBannerEnd", {d:saleEndText(end), n:o.contents.dust / MONTHLY_DAILY_DUST, m:o.laterContents.dust / MONTHLY_DAILY_DUST});
   if (isDailyCard(o)) return t(`${o.id}Note`);
   if (end && o.id === "elite" && grantLevelBy(end) < GRANT_TOP_LEVEL) return t("eliteByBannerEnd", {d:saleEndText(end), n:grantLevelBy(end)});
+  if (o.webOnly) return t("webOnlyNote");
   if (o.id === "elite") return t("eliteNote", {royal:money(priceOf("14.99"))});
   return "";
 }
@@ -865,6 +876,8 @@ const pullsLine = o => {
   const pp = perPull(o);
   return `<div class="val">${t("pullsEq", {n:usablePulls(o).toFixed(1)})}${isFinite(pp) ? ` · ${t("perPull", {p:money(pp)})}` : ""}</div>`;
 };
+const MAX_QUICK_PICK = 3;
+const quantityHtml = (o, q) => o.max <= MAX_QUICK_PICK ? picksHtml(`data-pick="${o.id}"`, o.max, q, t("thQty")) : stepperHtml(o.id, q);
 const stepperHtml = (id, q) => `<div class="stepper"><button type="button" data-dec="${id}">−</button><span>${q}</span><button type="button" data-inc="${id}">+</button></div>`;
 const plannedQty = () => (state.mode === "custom" ? state.custom : ROUTE) || {};
 
@@ -918,7 +931,7 @@ function renderShop(items){
       const q = plannedQty()[o.id] || 0;
       const capped = o.max !== Infinity;
       const note = cardNote(o);
-      const stepper = custom && o.max > 0 ? stepperHtml(o.id, q) : "";
+      const stepper = custom && o.max > 0 ? quantityHtml(o, q) : "";
       return `<div class="card${q ? " pick" : ""}${o.max <= 0 || !isFinite(pp) ? " off" : ""}${isLimitedTime(o) ? " limited" : ""}">
         ${rateBadge(o, effColor)}
         <div class="icons">${iconsHtml(o.icons)}</div>
@@ -1081,6 +1094,8 @@ document.addEventListener("click", e => {
   if (!b) return;
   if (b.dataset.banner) state.banner = b.dataset.banner;
   else if (b.dataset.mode) { if (b.dataset.mode === "custom" && state.mode !== "custom" && !Object.keys(state.custom).length) state.custom = {...ROUTE}; state.mode = b.dataset.mode; }
+  else if (b.dataset.bought) state.bought[b.dataset.bought] = Number(b.dataset.n);
+  else if (b.dataset.pick) { if (Number(b.dataset.n)) state.custom[b.dataset.pick] = Number(b.dataset.n); else delete state.custom[b.dataset.pick]; }
   else if (b.dataset.inc) { const it = offers().find(o => o.id === b.dataset.inc); const q = state.custom[it.id] || 0; if (q < it.max) state.custom[it.id] = q + 1; }
   else if (b.dataset.dec) {
     const id = state.custom[b.dataset.dec] ? b.dataset.dec : b.dataset.dec.replace(/^(t\d+)r$/, "$1f");
@@ -1095,7 +1110,6 @@ document.addEventListener("change", e => {
   const el = e.target;
   if (el.dataset.first) { if (el.checked) state.firstUsed[el.dataset.first] = true; else delete state.firstUsed[el.dataset.first]; }
   else if (el.dataset.daysLeft) state[`${el.dataset.daysLeft}Left`] = Math.min(MONTHLY_MAX_DAYS, num(el));
-  else if (el.dataset.bought) state.bought[el.dataset.bought] = num(el);
   else if (el.dataset.tick) { if (el.checked) state.ticked[el.dataset.tick] = true; else delete state.ticked[el.dataset.tick]; }
   else if (el.id === "tickAll") document.querySelectorAll("[data-tick]").forEach(box => { state.ticked[box.dataset.tick] = el.checked; });
   else if (el.id === "thisBanner") state.thisBanner = el.checked;

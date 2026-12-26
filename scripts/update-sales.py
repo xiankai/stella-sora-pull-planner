@@ -9,11 +9,11 @@ from pathlib import Path
 TABLES = "https://raw.githubusercontent.com/Hiro420/StellaSoraData/main"
 SALES_FILE = Path(__file__).resolve().parent.parent / "sales.js"
 LANGUAGES = {
-    "en": ("EN/language/en_US", ": "),
-    "ja": ("JP/language/ja_JP", "・"),
-    "ko": ("KR/language/ko_KR", "·"),
-    "zh-TW": ("TW/language/zh_TW", "·"),
-    "zh-CN": ("CN/language/zh_CN", "·"),
+    "en": "EN/language/en_US",
+    "ja": "JP/language/ja_JP",
+    "ko": "KR/language/ko_KR",
+    "zh-TW": "TW/language/zh_TW",
+    "zh-CN": "CN/language/zh_CN",
 }
 EVENT_SALE_GROUP = 2
 REAL_MONEY = 1
@@ -43,10 +43,6 @@ def translated(texts, key):
     return found
 
 
-def without_event_name(names):
-    return {lang: name.split(LANGUAGES[lang][1], 1)[-1] for lang, name in names.items()}
-
-
 def to_sale_pack(pack, pack_texts, item_texts):
     contents, extras = {}, []
     for item, qty in json.loads(pack["Items"]).items():
@@ -63,7 +59,7 @@ def to_sale_pack(pack, pack_texts, item_texts):
         "ends": pack["DeListTime"],
         "contents": contents,
         "extras": extras,
-        "name": without_event_name(translated(pack_texts, pack["DetailName"])),
+        "name": translated(pack_texts, pack["DetailName"]),
     }
 
 
@@ -94,8 +90,8 @@ def main():
     if not any(pack.get("GroupId") == EVENT_SALE_GROUP for pack in packs.values()):
         raise SystemExit("the game table has no Event Sale packs; its layout has probably changed")
     unfinished = [pack for pack in packs.values() if is_unfinished_sale(pack, now)]
-    pack_texts = {lang: fetch(f"{folder}/MallPackage") for lang, (folder, _) in LANGUAGES.items()}
-    item_texts = {lang: fetch(f"{folder}/Item") for lang, (folder, _) in LANGUAGES.items()}
+    pack_texts = {lang: fetch(f"{folder}/MallPackage") for lang, folder in LANGUAGES.items()}
+    item_texts = {lang: fetch(f"{folder}/Item") for lang, folder in LANGUAGES.items()}
     sales = [to_sale_pack(pack, pack_texts, item_texts) for pack in unfinished]
     sales = [pack for pack in sales if PULL_KEYS & pack["contents"].keys()]
     sales.sort(key=lambda pack: (pack["starts"], float(pack["usd"]), pack["id"]))
